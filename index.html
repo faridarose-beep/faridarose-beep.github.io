@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Farida OS" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Farida OS — Personal Sanctuary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #09090b;
+      --bg-sidebar: #0c0c0f;
+      --bg-card: #111114;
+      --bg-elevated: #16161a;
+      --bg-input: #0e0e12;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --pink: #f5b5d1;
+      --pink-wash: rgba(245, 181, 209, 0.13);
+      --pink-wash-strong: rgba(245, 181, 209, 0.22);
+      --pink-border: rgba(245, 181, 209, 0.36);
+      --lavender: #c7b8ea;
+      --lavender-wash: rgba(199, 184, 234, 0.14);
+      --lavender-border: rgba(199, 184, 234, 0.35);
+    }
+
+    body.theme-light {
+      --bg-app: #faf7f9;
+      --bg-sidebar: #f4eef2;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8f2f6;
+      --bg-input: #fcf9fb;
+      --border-hairline: rgba(24, 24, 27, 0.09);
+      --border-strong: rgba(24, 24, 27, 0.16);
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --pink: #d978a4;
+      --pink-wash: rgba(217, 120, 164, 0.12);
+      --pink-wash-strong: rgba(217, 120, 164, 0.2);
+      --pink-border: rgba(217, 120, 164, 0.38);
+      --lavender: #8b74c7;
+      --lavender-wash: rgba(139, 116, 199, 0.12);
+      --lavender-border: rgba(139, 116, 199, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Fixed 236px Left Sidebar */
+    .sidebar {
+      width: 236px;
+      min-width: 236px;
+      max-width: 236px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .main-stage {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 26px 48px 26px;
+      overflow-y: auto;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .surface-card-hover:hover {
+      border-color: var(--pink-border);
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+    }
+
+    body.theme-light .nav-btn:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-btn.active {
+      background: var(--pink-wash);
+      border-color: var(--pink-border);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active .nav-icon {
+      color: var(--pink);
+    }
+
+    .pill-pink {
+      background: var(--pink-wash);
+      border: 1px solid var(--pink-border);
+      color: var(--pink);
+    }
+
+    .pill-lavender {
+      background: var(--lavender-wash);
+      border: 1px solid var(--lavender-border);
+      color: var(--lavender);
+    }
+
+    .btn-primary-pink {
+      background: var(--pink);
+      color: #09090b;
+      font-weight: 600;
+      border: 1px solid var(--pink);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary-pink:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--pink-border);
+    }
+
+    .input-field {
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--pink-border);
+    }
+
+    /* Luminous Guardian Magic Circle Animations */
+    @keyframes spinClockwise {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCounterClockwise {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .magic-ring-cw {
+      transform-origin: 60px 60px;
+      animation: spinClockwise 28s linear infinite;
+    }
+
+    .magic-ring-ccw {
+      transform-origin: 60px 60px;
+      animation: spinCounterClockwise 20s linear infinite;
+    }
+
+    .magic-core-pulse {
+      transform-origin: 60px 60px;
+      animation: pulseCore 3.8s ease-in-out infinite;
+    }
+
+    .guardian-aura {
+      background: radial-gradient(circle at center, rgba(245, 181, 209, 0.18) 0%, rgba(199, 184, 234, 0.1) 50%, transparent 74%);
+    }
+
+    /* Calculator Keypad */
+    .calc-key {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+
+    .calc-key:hover {
+      border-color: var(--pink-border);
+      background: var(--pink-wash);
+    }
+
+    .calc-key:active {
+      transform: scale(0.96);
+    }
+
+    .calc-key.op {
+      background: var(--lavender-wash);
+      border-color: var(--lavender-border);
+      color: var(--lavender);
+    }
+
+    .calc-key.eq {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #09090b;
+      font-weight: 600;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+    }
+
+    /* Mobile Collapsible Drawer (Zero bottom bar) */
+    @media (max-width: 760px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-stage {
+        padding: 16px 14px 40px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-xs md:hidden"></div>
+
+  <div class="app-shell">
+    <!-- FIXED LEFT SIDEBAR (236px) -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="space-y-5">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-1.5 pt-1">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="sidebar-brand-crest" class="w-9 h-9 rounded-full flex items-center justify-center pill-pink shrink-0"></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-semibold tracking-tight truncate">Farida OS</span>
+                <button onclick="openNameModal()" title="Edit Name" class="text-[var(--text-muted)] hover:text-[var(--pink)] transition-colors p-0.5">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)] truncate">Personal Sanctuary</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="md:hidden p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-1" id="sidebar-nav">
+          <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+            <svg class="nav-icon shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium leading-tight">Today</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] truncate">Habits, Wave &amp; Matrix</div>
+            </div>
+          </button>
+
+          <button class="nav-btn" data-tab="journal" onclick="switchTab('journal')">
+            <svg class="nav-icon shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium leading-tight">Journal &amp; Food</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] truncate">Energy &amp; Reflection</div>
+            </div>
+          </button>
+
+          <button class="nav-btn" data-tab="guardians" onclick="switchTab('guardians')">
+            <svg class="nav-icon shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium leading-tight">Guardians</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] truncate">Crests &amp; Charms</div>
+            </div>
+          </button>
+
+          <button class="nav-btn" data-tab="finance" onclick="switchTab('finance')">
+            <svg class="nav-icon shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium leading-tight">Finance</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] truncate">Runway &amp; Wishlist</div>
+            </div>
+          </button>
+
+          <button class="nav-btn" data-tab="people" onclick="switchTab('people')">
+            <svg class="nav-icon shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium leading-tight">People</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] truncate">Dates &amp; Alarms</div>
+            </div>
+          </button>
+
+          <button class="nav-btn" data-tab="data" onclick="switchTab('data')">
+            <svg class="nav-icon shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium leading-tight">Data &amp; Reset</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] truncate">Backup &amp; Start Fresh</div>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Utilities -->
+      <div class="space-y-2 pt-4 border-t border-[var(--border-hairline)]">
+        <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)]">
+          <span class="text-xs text-[var(--text-secondary)]">Surface</span>
+          <button onclick="toggleTheme()" id="theme-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium pill-lavender">
+            <span id="theme-label">Dark</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--lavender)]"></span>
+          </button>
+        </div>
+
+        <button onclick="openInstallModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-medium pill-pink hover:opacity-90 transition-opacity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Install on iPad</span>
+        </button>
+
+        <button onclick="openResetModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-medium btn-ghost text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Start Fresh / Reset</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT STAGE -->
+    <main class="main-stage">
+      <!-- TOP GLOBAL HEADER -->
+      <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="md:hidden p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]" aria-label="Open Navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-2xl font-semibold tracking-tight" id="greeting-title">Hello, Farida</h1>
+              <button onclick="openNameModal()" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--pink-border)] hover:text-[var(--text-primary)] transition-colors">
+                Edit
+              </button>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mt-1" id="live-date-display">Wednesday, November 18, 2026</p>
+          </div>
+        </div>
+
+        <!-- Right Guardian Status Badges & Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Equipped Guardian Pill -->
+          <button onclick="switchTab('guardians')" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] transition-colors text-xs font-medium">
+            <span id="header-guardian-icon" class="text-[var(--pink)] flex items-center"></span>
+            <span id="header-guardian-name">Princess Celestia</span>
+          </button>
+
+          <!-- Guardian-Dedicated Streak Pill -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full pill-pink text-xs font-medium" title="Guardian Streak">
+            <span id="header-streak-icon" class="flex items-center"></span>
+            <span id="header-streak-count">14 days</span>
+          </div>
+
+          <!-- Freeze Passes Pill (Lavender 6-point crystalline star) -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full pill-lavender text-xs font-medium" title="Crystalline Freeze Passes">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 14.8 8.5 22 9.2 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.2 9.2 8.5 12 2"/></svg>
+            <span id="header-freeze-count">2</span>
+          </div>
+
+          <!-- Quick Start Fresh Pill -->
+          <button onclick="openResetModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Start Fresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: TODAY (HABITS, WAVE & FOCUS TIMER)                -->
+      <!-- ========================================================= -->
+      <section id="view-today" class="space-y-5">
+        <!-- 4-Column KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- KPI 1: Today's Rhythm -->
+          <div class="surface-card p-4 flex flex-col justify-between">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Today's Rhythm</span>
+            <div class="flex items-baseline justify-between mt-3">
+              <span class="text-2xl font-semibold text-[var(--pink)]" id="kpi-rhythm-pct">0%</span>
+              <span class="text-xs text-[var(--text-muted)]" id="kpi-rhythm-frac">0/0</span>
+            </div>
+          </div>
+
+          <!-- KPI 2: Guardian Streak -->
+          <div class="surface-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Guardian Streak</span>
+              <span class="text-[11px] font-medium text-[var(--pink)]" id="kpi-guardian-short">Celestia</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-3">
+              <div class="flex items-center gap-2">
+                <span id="kpi-streak-icon" class="text-[var(--pink)] flex items-center"></span>
+                <span class="text-2xl font-semibold" id="kpi-streak-days">14d</span>
+              </div>
+              <span class="text-xs text-[var(--lavender)]" id="kpi-passes-label">2 Passes</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Habits Breakdown -->
+          <div class="surface-card p-4 flex flex-col justify-between">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Habits Breakdown</span>
+            <div class="flex items-baseline justify-between mt-3">
+              <span class="text-2xl font-semibold" id="kpi-habits-total">0</span>
+              <span class="text-xs text-[var(--text-muted)]" id="kpi-habits-split">0D &bull; 0W &bull; 0M</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: Guardian Rank -->
+          <div class="surface-card p-4 flex flex-col justify-between">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Guardian Rank</span>
+            <div class="flex items-center justify-between mt-3">
+              <span class="text-sm font-medium truncate pr-2" id="kpi-guardian-full">Princess Celestia</span>
+              <div id="kpi-guardian-badge" class="w-7 h-7 rounded-full pill-pink flex items-center justify-center shrink-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Habit Tracker Card -->
+        <div class="surface-card p-4 sm:p-5 space-y-4">
+          <!-- Cadence Horizon Tabs + Add Habit -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center p-1 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] gap-1">
+              <button onclick="setHorizonFilter('all')" id="tab-horizon-all" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5">
+                <span>All Habits</span>
+                <span id="count-horizon-all" class="px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+              </button>
+              <button onclick="setHorizonFilter('daily')" id="tab-horizon-daily" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5">
+                <span>Daily</span>
+                <span id="count-horizon-daily" class="text-[10px] opacity-75">0</span>
+              </button>
+              <button onclick="setHorizonFilter('weekly')" id="tab-horizon-weekly" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5">
+                <span>Weekly</span>
+                <span id="count-horizon-weekly" class="text-[10px] opacity-75">0</span>
+              </button>
+              <button onclick="setHorizonFilter('monthly')" id="tab-horizon-monthly" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5">
+                <span>Monthly</span>
+                <span id="count-horizon-monthly" class="text-[10px] opacity-75">0</span>
+              </button>
+            </div>
+
+            <button onclick="openHabitModal()" class="btn-primary-pink px-4 py-2 text-xs flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Add Habit</span>
+            </button>
+          </div>
+
+          <!-- Search + Dropdown Filters -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <div class="md:col-span-6 relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="habit-search-input" type="text" oninput="renderTodayView()" placeholder="Search habits or bundles..." class="input-field w-full pl-9" />
+            </div>
+            <div class="md:col-span-3">
+              <select id="habit-bundle-select" onchange="setBundleFilter(this.value)" class="input-field w-full cursor-pointer">
+                <option value="all">Bundle: All</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <select id="habit-type-select" onchange="renderTodayView()" class="input-field w-full cursor-pointer">
+                <option value="all">Type: All</option>
+                <option value="build">Type: Build</option>
+                <option value="quit">Type: Quit</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Clickable Bundle Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5" id="bundle-pills-row"></div>
+
+          <!-- Habit List Container -->
+          <div id="habit-list-container" class="space-y-2.5 pt-1"></div>
+        </div>
+
+        <!-- Quick Bundle Routines (1-Tap Complete) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Quick Bundle Routines (1-Tap Complete)</h2>
+          </div>
+          <div id="quick-bundles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Bottom 2-Column Row: Progress Wave & Focus Timer -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Progress Wave (7 cols) -->
+          <div class="lg:col-span-7 surface-card p-5 flex flex-col justify-between">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+              <div>
+                <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Progress Wave</span>
+                <div class="flex items-baseline gap-2.5 mt-1">
+                  <span class="text-2xl font-semibold" id="wave-avg-label">84% Consistency</span>
+                  <span class="text-xs text-[var(--text-muted)]" id="wave-today-sub">Today (0/0 habits)</span>
+                </div>
+              </div>
+              <div class="inline-flex p-1 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] gap-1">
+                <button onclick="setWaveRange(7)" id="wave-btn-7" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">7D</button>
+                <button onclick="setWaveRange(14)" id="wave-btn-14" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">14D</button>
+                <button onclick="setWaveRange(30)" id="wave-btn-30" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">30D</button>
+              </div>
+            </div>
+
+            <div class="relative w-full h-44 mt-1">
+              <svg id="progress-wave-svg" class="w-full h-full overflow-visible" viewBox="0 0 600 170" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+
+          <!-- Focus Timer (5 cols) -->
+          <div class="lg:col-span-5 surface-card p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Focus Timer</span>
+                <p class="text-xs text-[var(--text-secondary)] mt-0.5" id="focus-session-label">Deep Focus Session</p>
+              </div>
+              <button onclick="playGentleChime()" title="Test Chime" class="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--pink)] hover:border-[var(--pink-border)] transition-colors">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between my-6">
+              <div class="text-4xl font-light tracking-tight tabular-nums" id="focus-timer-display">25:00</div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleFocusTimer()" id="focus-start-btn" class="px-4 py-2 rounded-xl text-xs font-semibold pill-lavender hover:opacity-90 transition-opacity">Start</button>
+                <button onclick="resetFocusTimer()" class="px-3 py-2 rounded-xl text-xs btn-ghost text-[var(--text-secondary)]">Reset</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="setFocusMinutes(15, 'Quick Sprint')" class="py-2 rounded-xl text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] transition-colors">15m</button>
+              <button onclick="setFocusMinutes(25, 'Deep Focus Session')" class="py-2 rounded-xl text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] transition-colors">25m</button>
+              <button onclick="setFocusMinutes(45, 'Extended Sanctuary')" class="py-2 rounded-xl text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] transition-colors">45m</button>
+              <button onclick="setFocusMinutes(60, 'Hour Mastery')" class="py-2 rounded-xl text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] transition-colors">60m</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: GUARDIANS (LUMINOUS ANIMATED MAGIC CIRCLES)       -->
+      <!-- ========================================================= -->
+      <section id="view-guardians" class="hidden space-y-6">
+        <!-- Hero Showcase Banner -->
+        <div class="surface-card p-6 relative overflow-hidden" style="border-color: var(--pink-border); background: linear-gradient(135deg, rgba(245,181,209,0.14) 0%, rgba(199,184,234,0.08) 50%, var(--bg-card) 100%);">
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <!-- 124x124px Animated Magic Circle SVG -->
+            <div class="w-32 h-32 rounded-full guardian-aura flex items-center justify-center shrink-0" id="guardian-hero-circle"></div>
+
+            <div class="space-y-2 text-center sm:text-left">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full pill-lavender text-[11px] font-medium" id="guardian-hero-badge">
+                My Little Pony &bull; Ultimate Crest
+              </div>
+              <h2 class="text-2xl font-semibold tracking-tight" id="guardian-hero-name">Princess Celestia</h2>
+              <p class="text-xs text-[var(--text-secondary)] max-w-2xl leading-relaxed" id="guardian-hero-desc">
+                Motif: Ultimate Solar Crest. Weekly streaks unlock delicate elemental charms, while monthly consistency awakens the ultimate crests of Princess Celestia and Iris.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Universe 1: My Little Pony — Harmony Crests -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">My Little Pony &mdash; Harmony Crests</h3>
+            <span class="text-[11px] text-[var(--pink)] font-medium">Ultimate Crest: Princess Celestia</span>
+          </div>
+          <div id="mlp-guardians-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- Universe 2: LoliRock — Ephedia Magic Circles -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">LoliRock &mdash; Ephedia Magic Circles</h3>
+            <span class="text-[11px] text-[var(--lavender)] font-medium">Ultimate Crest: Iris</span>
+          </div>
+          <div id="lolirock-guardians-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: COMPREHENSIVE FINANCE HUB                         -->
+      <!-- ========================================================= -->
+      <section id="view-finance" class="hidden space-y-5">
+        <!-- Top Financial KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="surface-card p-4">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Total Liquid Balance</span>
+            <div class="text-2xl font-semibold text-[var(--pink)] mt-2" id="fin-kpi-balance">0 EGP</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">All recorded entries</p>
+          </div>
+          <div class="surface-card p-4">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Today's Net Flow</span>
+            <div class="text-2xl font-semibold mt-2" id="fin-kpi-today">0 EGP</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">Income vs. spent today</p>
+          </div>
+          <div class="surface-card p-4">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">This Week / Month</span>
+            <div class="text-lg font-semibold mt-2" id="fin-kpi-week-month">0W / 0M</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">7-day and 30-day net flow</p>
+          </div>
+          <div class="surface-card p-4">
+            <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Freedom Runway</span>
+            <div class="text-2xl font-semibold text-[var(--lavender)] mt-2" id="fin-kpi-freedom-pct">0%</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" id="fin-kpi-freedom-months">0 months covered</p>
+          </div>
+        </div>
+
+        <!-- Row 1: Dual-Purpose Calculator + Currency Converter & Retirement Runway -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Interactive Keypad Calculator + Live Currency Converter (6 cols) -->
+          <div class="lg:col-span-6 surface-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Sanctuary Calculator &amp; FX</span>
+                <h3 class="text-sm font-semibold mt-0.5">Arithmetic Keypad &amp; Currency Converter</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full pill-pink text-[10.5px] font-medium">Live Sync</span>
+            </div>
+
+            <!-- Calculator Display -->
+            <div class="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] text-right">
+              <div class="text-xs text-[var(--text-muted)] h-4 truncate" id="calc-expression">0</div>
+              <div class="text-2xl font-semibold tracking-tight tabular-nums mt-1 truncate" id="calc-display">0</div>
+            </div>
+
+            <!-- 4x5 Calculator Keypad -->
+            <div class="grid grid-cols-4 gap-2">
+              <button class="calc-key op" onclick="calcClear()">C</button>
+              <button class="calc-key op" onclick="calcBackspace()">&#9003;</button>
+              <button class="calc-key op" onclick="calcInput('%')">%</button>
+              <button class="calc-key op" onclick="calcInput('/')">&#247;</button>
+
+              <button class="calc-key" onclick="calcInput('7')">7</button>
+              <button class="calc-key" onclick="calcInput('8')">8</button>
+              <button class="calc-key" onclick="calcInput('9')">9</button>
+              <button class="calc-key op" onclick="calcInput('*')">&#215;</button>
+
+              <button class="calc-key" onclick="calcInput('4')">4</button>
+              <button class="calc-key" onclick="calcInput('5')">5</button>
+              <button class="calc-key" onclick="calcInput('6')">6</button>
+              <button class="calc-key op" onclick="calcInput('-')">&#8722;</button>
+
+              <button class="calc-key" onclick="calcInput('1')">1</button>
+              <button class="calc-key" onclick="calcInput('2')">2</button>
+              <button class="calc-key" onclick="calcInput('3')">3</button>
+              <button class="calc-key op" onclick="calcInput('+')">+</button>
+
+              <button class="calc-key col-span-2" onclick="calcInput('0')">0</button>
+              <button class="calc-key" onclick="calcInput('.')">.</button>
+              <button class="calc-key eq" onclick="calcEvaluate()">=</button>
+            </div>
+
+            <!-- Integrated Currency Converter -->
+            <div class="pt-3 border-t border-[var(--border-hairline)] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Multi-Currency Converter</span>
+                <span class="text-[11px] text-[var(--lavender)]" id="fx-rate-caption">1 USD = 49.50 EGP</span>
+              </div>
+
+              <div class="grid grid-cols-11 gap-2 items-center">
+                <div class="col-span-5">
+                  <select id="fx-from-currency" onchange="updateCurrencyConversion()" class="input-field w-full text-xs">
+                    <option value="EGP">EGP (Egyptian Pound)</option>
+                    <option value="USD" selected>USD (US Dollar)</option>
+                    <option value="EUR">EUR (Euro)</option>
+                    <option value="GBP">GBP (British Pound)</option>
+                    <option value="SAR">SAR (Saudi Riyal)</option>
+                    <option value="AED">AED (UAE Dirham)</option>
+                  </select>
+                </div>
+                <div class="col-span-1 flex justify-center">
+                  <button onclick="swapCurrencies()" title="Swap Currencies" class="p-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] text-[var(--pink)]">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                  </button>
+                </div>
+                <div class="col-span-5">
+                  <select id="fx-to-currency" onchange="updateCurrencyConversion()" class="input-field w-full text-xs">
+                    <option value="EGP" selected>EGP (Egyptian Pound)</option>
+                    <option value="USD">USD (US Dollar)</option>
+                    <option value="EUR">EUR (Euro)</option>
+                    <option value="GBP">GBP (British Pound)</option>
+                    <option value="SAR">SAR (Saudi Riyal)</option>
+                    <option value="AED">AED (UAE Dirham)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[var(--pink-wash)] border border-[var(--pink-border)]">
+                <div>
+                  <div class="text-[10.5px] text-[var(--text-secondary)]">Converted Result</div>
+                  <div class="text-base font-semibold text-[var(--pink)]" id="fx-converted-output">0.00 EGP</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="sendCalcToTracker()" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] text-[11px] font-medium">
+                    Log as Expense
+                  </button>
+                  <button onclick="openFxRateModal()" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--lavender-border)] text-[11px] text-[var(--lavender)]">
+                    Edit Rate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Freedom & Retirement Runway Calculator (6 cols) -->
+          <div class="lg:col-span-6 surface-card p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Financial Freedom &amp; Retirement</span>
+                  <h3 class="text-sm font-semibold mt-0.5">Money Needed Until Freedom Runway</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-full pill-lavender text-[10.5px] font-medium" id="ret-multiplier-badge">25x Freedom Rule</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-[var(--text-secondary)] mb-1">Current Total Savings</label>
+                  <input id="ret-current-savings" type="number" oninput="calculateRetirementRunway()" class="input-field w-full" placeholder="150000" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[var(--text-secondary)] mb-1">Monthly Living Expenses</label>
+                  <input id="ret-monthly-expense" type="number" oninput="calculateRetirementRunway()" class="input-field w-full" placeholder="20000" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[var(--text-secondary)] mb-1">Monthly Savings Contribution</label>
+                  <input id="ret-monthly-save" type="number" oninput="calculateRetirementRunway()" class="input-field w-full" placeholder="8000" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[var(--text-secondary)] mb-1">Safe Withdrawal Rate (%)</label>
+                  <input id="ret-swr-rate" type="number" step="0.25" min="1" max="15" oninput="calculateRetirementRunway()" class="input-field w-full" placeholder="4" />
+                </div>
+              </div>
+
+              <!-- Runway Results Grid -->
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div class="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                  <div class="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">Freedom Number</div>
+                  <div class="text-lg font-semibold text-[var(--pink)] mt-1" id="ret-target-number">6,000,000</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">Annual Expenses &times; 25</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                  <div class="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">Remaining Gap Needed</div>
+                  <div class="text-lg font-semibold mt-1" id="ret-gap-number">5,850,000</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">Until 100% funded</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                  <div class="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">Current Runway</div>
+                  <div class="text-lg font-semibold text-[var(--lavender)] mt-1" id="ret-current-runway">7.5 Months</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">Months &amp; years covered now</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                  <div class="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">Est. Time to Freedom</div>
+                  <div class="text-lg font-semibold mt-1" id="ret-years-left">22.4 Years</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">At current monthly savings</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Freedom Progress Bar -->
+            <div class="space-y-1.5 pt-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--text-secondary)]">Financial Freedom Progress</span>
+                <span class="font-semibold text-[var(--pink)]" id="ret-progress-label">2.5%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--bg-input)] overflow-hidden border border-[var(--border-hairline)]">
+                <div id="ret-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 2.5%; background: linear-gradient(90deg, var(--pink), var(--lavender));"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Daily / Weekly / Monthly Money Tracker + Buying Wishlist -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Daily, Weekly & Monthly Money Tracker (6 cols) -->
+          <div class="lg:col-span-6 surface-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Cash Flow Ledger</span>
+                <h3 class="text-sm font-semibold mt-0.5">Daily, Weekly &amp; Monthly Money Tracker</h3>
+              </div>
+
+              <!-- Horizon Filter -->
+              <div class="inline-flex p-1 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] gap-1">
+                <button onclick="setFinanceHorizon('all')" id="fin-tab-all" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">All</button>
+                <button onclick="setFinanceHorizon('daily')" id="fin-tab-daily" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">Daily</button>
+                <button onclick="setFinanceHorizon('weekly')" id="fin-tab-weekly" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">Weekly</button>
+                <button onclick="setFinanceHorizon('monthly')" id="fin-tab-monthly" class="px-2.5 py-1 rounded-lg text-[11px] font-medium">Monthly</button>
+              </div>
+            </div>
+
+            <!-- Add Transaction Form -->
+            <form onsubmit="addFinanceTransaction(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-3">
+                <select id="fin-tx-type" class="input-field w-full">
+                  <option value="expense">Expense (-)</option>
+                  <option value="income">Income (+)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <input id="fin-tx-amount" type="number" step="0.01" required placeholder="Amount" class="input-field w-full" />
+              </div>
+              <div class="sm:col-span-3">
+                <select id="fin-tx-category" class="input-field w-full">
+                  <option value="Essentials">Essentials</option>
+                  <option value="Skincare &amp; Wellness">Skincare &amp; Wellness</option>
+                  <option value="Food &amp; Matcha">Food &amp; Matcha</option>
+                  <option value="Savings &amp; Invest">Savings &amp; Invest</option>
+                  <option value="Salary / Income">Salary / Income</option>
+                  <option value="Shopping">Shopping</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <input id="fin-tx-date" type="date" class="input-field w-full" />
+              </div>
+              <div class="sm:col-span-8">
+                <input id="fin-tx-note" type="text" placeholder="Note (e.g., Matcha latte, Monthly allowance...)" class="input-field w-full" />
+              </div>
+              <div class="sm:col-span-4">
+                <button type="submit" class="btn-primary-pink w-full py-2 text-xs">Log Entry</button>
+              </div>
+            </form>
+
+            <!-- Horizon Summary Strip & Monthly Budget Bar -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                <div class="text-[10px] uppercase text-[var(--text-muted)]">Today Net</div>
+                <div class="text-xs font-semibold mt-0.5" id="fin-sum-daily">0</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                <div class="text-[10px] uppercase text-[var(--text-muted)]">Weekly Net</div>
+                <div class="text-xs font-semibold mt-0.5" id="fin-sum-weekly">0</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                <div class="text-[10px] uppercase text-[var(--text-muted)]">Monthly Net</div>
+                <div class="text-xs font-semibold mt-0.5" id="fin-sum-monthly">0</div>
+              </div>
+            </div>
+
+            <!-- Budget Progress -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-[var(--text-secondary)]">Monthly Spending vs. Living Budget</span>
+                <span id="fin-budget-caption" class="text-[var(--pink)] font-medium">0 / 20,000 EGP</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--bg-input)] overflow-hidden">
+                <div id="fin-budget-bar" class="h-full rounded-full transition-all" style="width: 0%; background: var(--pink);"></div>
+              </div>
+            </div>
+
+            <!-- Transaction List -->
+            <div id="fin-tx-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Buying Wishlist & Ammunition Fund Tracker (6 cols) -->
+          <div class="lg:col-span-6 surface-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Ammunition Fund &amp; Goals</span>
+                <h3 class="text-sm font-semibold mt-0.5">Buying Wishlist &amp; Today's Contribution</h3>
+              </div>
+              <span class="text-xs text-[var(--pink)] font-medium" id="wishlist-total-saved-badge">0 Saved</span>
+            </div>
+
+            <!-- Add Wishlist Item Form -->
+            <form onsubmit="addWishlistItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5">
+                <input id="wish-name" type="text" required placeholder="Item name (e.g., iPad Magic Keyboard)" class="input-field w-full" />
+              </div>
+              <div class="sm:col-span-3">
+                <input id="wish-target" type="number" step="0.01" required placeholder="Target Price" class="input-field w-full" />
+              </div>
+              <div class="sm:col-span-2">
+                <input id="wish-initial" type="number" step="0.01" placeholder="Initial Saved" class="input-field w-full" />
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="btn-primary-pink w-full py-2 text-xs">Add</button>
+              </div>
+            </form>
+
+            <!-- Wishlist Items Container -->
+            <div id="wishlist-items-container" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: JOURNAL & FOOD                                    -->
+      <!-- ========================================================= -->
+      <section id="view-journal" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Energy & Reflection -->
+          <div class="lg:col-span-7 surface-card p-5 space-y-4">
+            <div>
+              <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Daily Sanctuary Check-In</span>
+              <h3 class="text-sm font-semibold mt-0.5">Energy Levels &amp; Reflection</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                <div class="text-xs text-[var(--text-secondary)] mb-2">Morning Energy</div>
+                <div class="flex gap-1.5" id="energy-morning-btns"></div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                <div class="text-xs text-[var(--text-secondary)] mb-2">Noon Energy</div>
+                <div class="flex gap-1.5" id="energy-noon-btns"></div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+                <div class="text-xs text-[var(--text-secondary)] mb-2">Sleep Quality</div>
+                <div class="flex gap-1.5" id="energy-sleep-btns"></div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[var(--text-secondary)] mb-1.5">Today's Reflection &amp; Gratitude</label>
+              <textarea id="journal-daily-note" rows="4" oninput="saveJournalNotes()" placeholder="Write your thoughts, intentions, or calm reflections for today..." class="input-field w-full resize-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[var(--text-secondary)] mb-1.5">Weekly Anchor &amp; Focus</label>
+              <textarea id="journal-weekly-note" rows="2" oninput="saveJournalNotes()" placeholder="What matters most this week?" class="input-field w-full resize-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Food & Hydration Log -->
+          <div class="lg:col-span-5 surface-card p-5 space-y-4">
+            <div>
+              <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Nourishment</span>
+              <h3 class="text-sm font-semibold mt-0.5">Meal &amp; Hydration Log</h3>
+            </div>
+
+            <form onsubmit="addFoodEntry(event)" class="flex gap-2">
+              <select id="food-meal-tag" class="input-field w-28">
+                <option value="Morning">Morning</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+                <option value="Hydration">Hydration</option>
+              </select>
+              <input id="food-meal-input" type="text" required placeholder="Matcha, salmon bowl, 500ml water..." class="input-field flex-1" />
+              <button type="submit" class="btn-primary-pink px-3.5 text-xs">Add</button>
+            </form>
+
+            <div id="food-log-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: PEOPLE (DATES & ALARMS)                           -->
+      <!-- ========================================================= -->
+      <section id="view-people" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Important Dates & Countdowns -->
+          <div class="lg:col-span-6 surface-card p-5 space-y-4">
+            <div>
+              <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Inner Circle</span>
+              <h3 class="text-sm font-semibold mt-0.5">Important Dates &amp; Countdowns</h3>
+            </div>
+
+            <form onsubmit="addPersonDate(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="person-name" type="text" required placeholder="Name / Occasion" class="input-field sm:col-span-5" />
+              <input id="person-date" type="date" required class="input-field sm:col-span-4" />
+              <button type="submit" class="btn-primary-pink sm:col-span-3 py-2 text-xs">Save Date</button>
+            </form>
+
+            <div id="people-dates-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Sanctuary Alarms -->
+          <div class="lg:col-span-6 surface-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Gentle Chimes</span>
+                <h3 class="text-sm font-semibold mt-0.5">Web Audio Chime Reminders</h3>
+              </div>
+              <button onclick="playGentleChime()" class="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] text-[11px] text-[var(--pink)]">Preview Chime</button>
+            </div>
+
+            <form onsubmit="addAlarmItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="alarm-time" type="time" required class="input-field sm:col-span-4" />
+              <input id="alarm-label" type="text" required placeholder="Reminder label" class="input-field sm:col-span-5" />
+              <button type="submit" class="btn-primary-pink sm:col-span-3 py-2 text-xs">Add Alarm</button>
+            </form>
+
+            <div id="alarms-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 6: DATA & RESET (VAULT STORAGE & BACKUPS)            -->
+      <!-- ========================================================= -->
+      <section id="view-data" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Secured Backup Export & Import -->
+          <div class="lg:col-span-6 surface-card p-5 space-y-4">
+            <div>
+              <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--pink)]">IndexedDB + localStorage Active</span>
+              <h3 class="text-base font-semibold mt-0.5">Encrypted / JSON Backup &amp; Restore</h3>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                All habits, streaks, Guardians, financial entries, and wishlist progress are continuously saved to <code class="text-[var(--pink)]">FaridaOS_Vault_DB</code> and <code class="text-[var(--lavender)]">localStorage</code> with automatic iPadOS background flush protection.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="downloadBackupJSON()" class="btn-primary-pink px-4 py-2.5 text-xs">Export JSON Backup</button>
+              <button onclick="copySecuredBackupString()" class="btn-ghost px-4 py-2.5 text-xs">Copy Backup Code</button>
+            </div>
+
+            <div class="pt-2 space-y-2">
+              <label class="block text-xs text-[var(--text-secondary)]">Import JSON Backup File or Paste Backup Code</label>
+              <input type="file" id="backup-file-input" accept=".json,.txt" onchange="restoreFromFile(event)" class="input-field text-xs w-full" />
+              <textarea id="backup-restore-text" rows="3" placeholder="Or paste your Farida OS JSON backup string here..." class="input-field w-full text-xs"></textarea>
+              <button onclick="restoreFromTextString()" class="px-4 py-2 rounded-xl text-xs font-medium pill-lavender">Import JSON Backup</button>
+            </div>
+          </div>
+
+          <!-- Clean Slate & Starter Controls -->
+          <div class="lg:col-span-6 surface-card p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)]">Vault Controls</span>
+              <h3 class="text-base font-semibold">Blank Slate &amp; Template Management</h3>
+              <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Your sanctuary never resets automatically or reverts to sample data. Use the explicit controls below whenever you want to clear everything to 0 habits or load starter templates.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--text-secondary)]">Vault Status</span>
+                <span class="text-[var(--pink)] font-medium" id="storage-status-label">IndexedDB + localStorage Active</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--text-secondary)]">Stored Habits</span>
+                <span class="font-medium" id="storage-habits-count">0</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--text-secondary)]">Last Synced</span>
+                <span class="text-[var(--text-muted)]" id="storage-last-updated">Just now</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="openResetModal()" class="w-full py-3 rounded-xl text-xs font-semibold bg-[var(--pink-wash)] border border-[var(--pink-border)] text-[var(--pink)] hover:bg-[var(--pink-wash-strong)] transition-colors">
+                Clear to Blank Slate (0 Habits)
+              </button>
+              <button onclick="openRestoreStartersModal()" class="w-full py-2.5 rounded-xl text-xs font-medium btn-ghost text-[var(--text-secondary)]">
+                Restore Starter Templates
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS (ZERO browser alert() or confirm() USED)           -->
+  <!-- ========================================================= -->
+
+  <!-- 1. One-Time Onboarding / Edit Name Modal -->
+  <div id="modal-name" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card max-w-md w-full p-6 space-y-4" style="border-color: var(--pink-border);">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full pill-pink flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div>
+          <h3 class="text-base font-semibold">Personalize Your Sanctuary</h3>
+          <p class="text-xs text-[var(--text-muted)]">Saved permanently to your iPad Vault (only asked once)</p>
+        </div>
+      </div>
+      <input id="onboarding-name-input" type="text" value="Farida" placeholder="Farida" class="input-field w-full text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="dismissOnboardingWithDefault()" class="btn-ghost px-4 py-2 text-xs">Keep "Farida"</button>
+        <button onclick="saveUserName()" class="btn-primary-pink px-5 py-2 text-xs">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Habit Modal -->
+  <div id="modal-habit" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card max-w-md w-full p-6 space-y-4" style="border-color: var(--pink-border);">
+      <h3 class="text-base font-semibold" id="habit-modal-title">Add New Habit</h3>
+      <form onsubmit="saveHabitForm(event)" class="space-y-3">
+        <input type="hidden" id="habit-edit-id" />
+        <div>
+          <label class="block text-xs text-[var(--text-secondary)] mb-1">Habit Title</label>
+          <input id="habit-form-title" type="text" required placeholder="e.g., Morning Matcha & 500ml Water" class="input-field w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[var(--text-secondary)] mb-1">Cadence Horizon</label>
+            <select id="habit-form-cadence" class="input-field w-full">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--text-secondary)] mb-1">Target Count (e.g. 1, 5)</label>
+            <input id="habit-form-target" type="number" min="1" max="50" value="1" required class="input-field w-full" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[var(--text-secondary)] mb-1">Habit Type</label>
+            <select id="habit-form-type" class="input-field w-full">
+              <option value="build">Build Habit</option>
+              <option value="quit">Quit Habit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--text-secondary)] mb-1">Focus Timer (Minutes, 0 = none)</label>
+            <input id="habit-form-timer" type="number" min="0" max="180" value="0" class="input-field w-full" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-secondary)] mb-1">Compound Bundle Name</label>
+          <input id="habit-form-bundle" type="text" list="bundle-suggestions" placeholder="Morning Routine, Skincare, Study Session..." class="input-field w-full" />
+          <datalist id="bundle-suggestions">
+            <option value="Morning Routine"></option>
+            <option value="Skincare"></option>
+            <option value="Study Session"></option>
+            <option value="Evening Wind-Down"></option>
+          </datalist>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-habit')" class="btn-ghost px-4 py-2 text-xs">Cancel</button>
+          <button type="submit" class="btn-primary-pink px-5 py-2 text-xs">Save Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Start Fresh / Blank Slate Confirmation Modal -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card max-w-md w-full p-6 space-y-4" style="border-color: var(--pink-border);">
+      <h3 class="text-base font-semibold">Start Fresh / Clear to Blank Slate?</h3>
+      <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+        This will permanently clear all current habits (0 habits), logs, financial entries, and wishlist items so you can build your own sanctuary from scratch. Your name stays saved and starter templates will never auto-reappear.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-reset')" class="btn-ghost px-4 py-2 text-xs">Cancel</button>
+        <button onclick="executeStartFreshReset()" class="btn-primary-pink px-4 py-2 text-xs">Clear to Blank Slate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Restore Starter Templates Confirmation Modal -->
+  <div id="modal-starters" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card max-w-md w-full p-6 space-y-4" style="border-color: var(--lavender-border);">
+      <h3 class="text-base font-semibold">Restore Starter Templates?</h3>
+      <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+        This will replace your current habit list with the curated starter habits, bundles, and sample logs.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-starters')" class="btn-ghost px-4 py-2 text-xs">Cancel</button>
+        <button onclick="executeRestoreStarters()" class="px-4 py-2 rounded-xl text-xs font-semibold pill-lavender">Load Starter Templates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Custom Currency Rate Modal (Replaces prompt()) -->
+  <div id="modal-fx-rate" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card max-w-sm w-full p-6 space-y-4" style="border-color: var(--lavender-border);">
+      <h3 class="text-base font-semibold" id="fx-modal-title">Edit Exchange Rate</h3>
+      <p class="text-xs text-[var(--text-secondary)]" id="fx-modal-desc">Set value of 1 unit in EGP:</p>
+      <input id="fx-modal-input" type="number" step="0.01" min="0.01" class="input-field w-full" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-fx-rate')" class="btn-ghost px-4 py-2 text-xs">Cancel</button>
+        <button onclick="saveCustomFxRate()" class="btn-primary-pink px-4 py-2 text-xs">Save Rate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Install on iPad Guide Modal -->
+  <div id="modal-install" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card max-w-md w-full p-6 space-y-4" style="border-color: var(--pink-border);">
+      <h3 class="text-base font-semibold">Install Farida OS on iPad Home Screen</h3>
+      <ol class="text-xs text-[var(--text-secondary)] space-y-2.5 list-decimal pl-4 leading-relaxed">
+        <li>Open this app in <strong>Safari</strong> on your iPad.</li>
+        <li>Tap the <strong>Share</strong> icon (square with upward arrow) in Safari's top toolbar.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Confirm <strong>Open as Web App</strong> is enabled, then tap <strong>Add</strong>.</li>
+        <li>Launch Farida OS from your Home Screen. Your data is permanently anchored in iPadOS IndexedDB and localStorage.</li>
+      </ol>
+      <div class="flex justify-end">
+        <button onclick="closeModal('modal-install')" class="btn-primary-pink px-5 py-2 text-xs">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--pink-border)] text-xs font-medium shadow-xl"></div>
+
+  <script>
+    /* =====================================================================
+       1. GUARDIANS CATALOG & LUMINOUS SACRED-GEOMETRY SVG GENERATOR
+       ===================================================================== */
+    const GUARDIANS = [
+      // My Little Pony — Harmony Crests (8)
+      { id: 'applejack', universe: 'My Little Pony', tier: 'Weekly Charm', name: 'Applejack', shortName: 'Applejack', motif: 'Honesty Apple Charm', desc: 'Motif: Honesty Apple Charm. Grounds daily commitments with steady resilience and grounded clarity.' },
+      { id: 'fluttershy', universe: 'My Little Pony', tier: 'Weekly Charm', name: 'Fluttershy', shortName: 'Fluttershy', motif: 'Kindness Butterfly', desc: 'Motif: Kindness Butterfly. Honors gentle self-care, restorative rest, and mindful consistency.' },
+      { id: 'rainbow', universe: 'My Little Pony', tier: 'Weekly Charm', name: 'Rainbow Dash', shortName: 'Rainbow', motif: 'Loyalty Sky Prism', desc: 'Motif: Loyalty Sky Prism. Ignites momentum, athletic focus, and unbroken daily velocity.' },
+      { id: 'pinkie', universe: 'My Little Pony', tier: 'Weekly Charm', name: 'Pinkie Pie', shortName: 'Pinkie', motif: 'Laughter Trio', desc: 'Motif: Laughter Trio. Celebrates small wins and joyful creative rituals across your sanctuary.' },
+      { id: 'rarity', universe: 'My Little Pony', tier: 'Bi-Weekly Relic', name: 'Rarity', shortName: 'Rarity', motif: 'Generosity Diamond', desc: 'Motif: Generosity Diamond. Refines aesthetic discipline, skincare rituals, and intentional living.' },
+      { id: 'twilight', universe: 'My Little Pony', tier: 'Bi-Weekly Relic', name: 'Twilight Sparkle', shortName: 'Twilight', motif: 'Magic Starburst', desc: 'Motif: Magic Starburst. Channels deep study focus, structured knowledge, and harmony.' },
+      { id: 'luna', universe: 'My Little Pony', tier: 'Monthly Crest', name: 'Princess Luna', shortName: 'Luna', motif: 'Night Crescent Crest', desc: 'Motif: Night Crescent Crest. Guards peaceful evening wind-downs and serene nocturnal reflection.' },
+      { id: 'celestia', universe: 'My Little Pony', tier: 'Ultimate Crest', name: 'Princess Celestia', shortName: 'Celestia', motif: 'Ultimate Solar Crest', desc: 'Motif: Ultimate Solar Crest. Weekly streaks unlock delicate elemental charms, while monthly consistency awakens the ultimate crests of Princess Celestia and Iris.' },
+      // LoliRock — Ephedia Magic Circles (5)
+      { id: 'auriana', universe: 'LoliRock', tier: 'Weekly Charm', name: 'Auriana', shortName: 'Auriana', motif: 'Volta Ribbon Crescent', desc: 'Motif: Volta Ribbon Crescent. Radiates warm optimism and fluid creative energy.' },
+      { id: 'talia', universe: 'LoliRock', tier: 'Weekly Charm', name: 'Talia', shortName: 'Talia', motif: 'Xeristal Geometric Crest', desc: 'Motif: Xeristal Geometric Crest. Anchors disciplined focus, precision, and intellectual mastery.' },
+      { id: 'carissa', universe: 'LoliRock', tier: 'Bi-Weekly Relic', name: 'Carissa', shortName: 'Carissa', motif: 'Calix Star Diamond', desc: 'Motif: Calix Star Diamond. Fuels bold courage and unwavering determination.' },
+      { id: 'lyna', universe: 'LoliRock', tier: 'Monthly Crest', name: 'Lyna', shortName: 'Lyna', motif: 'Borealis Lotus Crest', desc: 'Motif: Borealis Lotus Crest. Cultivates poised equilibrium and tranquil grace.' },
+      { id: 'iris', universe: 'LoliRock', tier: 'Ultimate Crest', name: 'Iris', shortName: 'Iris', motif: 'Ephedia Heart Crown', desc: 'Motif: Ephedia Heart Crown. Harmonizes every daily, weekly, and monthly rhythm into sovereign radiance.' }
+    ];
+
+    function getGuardianCorePath(id) {
+      switch (id) {
+        case 'applejack':
+          return '<circle cx="60" cy="62" r="9"/><path d="M60 53c0-4 3-7 6-7"/>';
+        case 'fluttershy':
+          return '<path d="M60 60c-6-8-14-6-12 2 1 5 7 6 12 2 5 4 11 3 12-2 2-8-6-10-12-2z"/>';
+        case 'rainbow':
+          return '<polygon points="62 49 52 61 60 61 58 71 68 59 60 59 62 49"/>';
+        case 'pinkie':
+          return '<circle cx="60" cy="53" r="4"/><circle cx="53" cy="64" r="4"/><circle cx="67" cy="64" r="4"/>';
+        case 'rarity':
+          return '<polygon points="60 48 69 60 60 72 51 60 60 48"/><line x1="51" y1="60" x2="69" y2="60"/>';
+        case 'twilight':
+          return '<polygon points="60 47 63 56 73 56 65 62 68 71 60 65 52 71 55 62 47 56 57 56 60 47"/>';
+        case 'luna':
+          return '<path d="M64 49a11 11 0 1 0 6 19 9 9 0 1 1-6-19z"/>';
+        case 'celestia':
+          return '<polygon points="60 46 63 54 72 52 66 60 72 68 63 66 60 74 57 66 48 68 54 60 48 52 57 54 60 46"/><circle cx="60" cy="60" r="4"/>';
+        case 'auriana':
+          return '<path d="M63 50a10 10 0 1 0 4 18 8 8 0 1 1-4-18z"/><circle cx="65" cy="59" r="2"/>';
+        case 'talia':
+          return '<polygon points="60 48 71 56 67 69 53 69 49 56 60 48"/>';
+        case 'carissa':
+          return '<polygon points="60 47 63 57 73 60 63 63 60 73 57 63 47 60 57 57 60 47"/>';
+        case 'lyna':
+          return '<path d="M60 48c4 5 4 11 0 16-4-5-4-11 0-16z"/><path d="M49 58c6-1 10 2 11 7-6 1-10-2-11-7z"/><path d="M71 58c-6-1-10 2-11 7 6 1 10-2 11-7z"/>';
+        case 'iris':
+        default:
+          return '<polygon points="60 47 71 54 71 66 60 73 49 66 49 54 60 47"/><path d="M60 55c2-3 6-2 6 1 0 3-6 7-6 7s-6-4-6-7c0-3 4-4 6-1z"/>';
+      }
+    }
+
+    function renderMagicCircleSVG(id, size = 124, animated = true) {
+      const core = getGuardianCorePath(id);
+      const cwClass = animated ? 'magic-ring-cw' : '';
+      const ccwClass = animated ? 'magic-ring-ccw' : '';
+      const pulseClass = animated ? 'magic-core-pulse' : '';
+
+      // 12 perimeter runes/dots around r=52
+      let runes = '';
+      for (let i = 0; i < 12; i++) {
+        const angle = (i * 30) * (Math.PI / 180);
+        const rx = (60 + 52 * Math.cos(angle)).toFixed(2);
+        const ry = (60 + 52 * Math.sin(angle)).toFixed(2);
+        runes += `<circle cx="${rx}" cy="${ry}" r="${i % 3 === 0 ? '2.1' : '1.4'}" fill="currentColor" />`;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="color: var(--pink);">
+          <g class="${cwClass}">
+            <circle cx="60" cy="60" r="52" stroke-opacity="0.38" stroke-dasharray="3 4"/>
+            <circle cx="60" cy="60" r="46" stroke-opacity="0.58"/>
+            ${runes}
+          </g>
+          <g class="${ccwClass}" style="color: var(--lavender);">
+            <polygon points="60 21 93.8 79.5 26.2 79.5" stroke-opacity="0.48"/>
+            <polygon points="60 99 93.8 40.5 26.2 40.5" stroke-opacity="0.48"/>
+            <circle cx="60" cy="60" r="26" stroke-opacity="0.62"/>
+          </g>
+          <g class="${pulseClass}" style="color: var(--pink);" stroke-width="1.6">
+            ${core}
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderMiniCrestSVG(id, size = 14) {
+      const core = getGuardianCorePath(id);
+      return `<svg width="${size}" height="${size}" viewBox="38 38 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${core}</svg>`;
+    }
+
+    /* =====================================================================
+       2. TRIPLE-LAYER PERSISTENCE ENGINE
+          DB: FaridaOS_Vault_DB (store: state)
+          localStorage: farida_os_state_v4 + farida_os_booted_v4 = "true"
+       ===================================================================== */
+    const STORAGE_KEY = 'farida_os_state_v4';
+    const BOOTED_KEY = 'farida_os_booted_v4';
+    const DB_NAME = 'FaridaOS_Vault_DB';
+    const DB_STORE = 'state';
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getOffsetDateKey(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildStarterState(onboardedFlag = false, existingName = 'Farida') {
+      const today = getTodayKey();
+      return {
+        updatedAt: Date.now(),
+        onboarded: onboardedFlag,
+        userName: existingName,
+        theme: 'dark',
+        equippedGuardian: 'celestia',
+        streakDays: 14,
+        freezePasses: 2,
+        habits: [
+          { id: 'h1', title: 'Daily-Prayers', cadence: 'daily', target: 5, type: 'build', bundle: 'Morning Routine', timerMinutes: 0 },
+          { id: 'h2', title: 'Morning Matcha & 500ml Water', cadence: 'daily', target: 1, type: 'build', bundle: 'Morning Routine', timerMinutes: 0 },
+          { id: 'h3', title: 'Japanese Double Cleanse & SPF', cadence: 'daily', target: 2, type: 'build', bundle: 'Skincare', timerMinutes: 0 },
+          { id: 'h4', title: 'Exfoliating Enzyme Mask & Hair Oil', cadence: 'weekly', target: 1, type: 'build', bundle: 'Skincare', timerMinutes: 20 },
+          { id: 'h5', title: 'Pilates & Strength Sculpt', cadence: 'weekly', target: 4, type: 'build', bundle: 'Morning Routine', timerMinutes: 30 },
+          { id: 'h6', title: 'Monthly Book & Deep Audit Review', cadence: 'monthly', target: 1, type: 'build', bundle: 'Study Session', timerMinutes: 45 },
+          { id: 'h7', title: 'Zero Late-Night Doomscrolling', cadence: 'daily', target: 1, type: 'quit', bundle: 'Evening Wind-Down', timerMinutes: 0, quitStreak: 19 }
+        ],
+        logs: {
+          [today]: { h1: 5, h2: 1, h3: 2, h4: 0, h5: 3, h6: 0, h7: 1 },
+          [getOffsetDateKey(-1)]: { h1: 5, h2: 1, h3: 2, h4: 1, h5: 4, h6: 1, h7: 1 },
+          [getOffsetDateKey(-2)]: { h1: 5, h2: 1, h3: 2, h4: 1, h5: 3, h6: 1, h7: 1 },
+          [getOffsetDateKey(-3)]: { h1: 4, h2: 1, h3: 2, h4: 1, h5: 3, h6: 0, h7: 1 },
+          [getOffsetDateKey(-4)]: { h1: 5, h2: 1, h3: 2, h4: 1, h5: 3, h6: 0, h7: 1 },
+          [getOffsetDateKey(-5)]: { h1: 5, h2: 1, h3: 2, h4: 1, h5: 4, h6: 1, h7: 1 },
+          [getOffsetDateKey(-6)]: { h1: 5, h2: 1, h3: 2, h4: 1, h5: 3, h6: 0, h7: 1 }
+        },
+        finance: {
+          fxRatesToEGP: { EGP: 1, USD: 49.5, EUR: 53.8, GBP: 63.2, SAR: 13.2, AED: 13.48 },
+          retirement: {
+            currentSavings: 150000,
+            monthlyExpense: 20000,
+            monthlySave: 8000,
+            swrRate: 4
+          },
+          transactions: [
+            { id: 'tx1', type: 'income', amount: 28000, category: 'Salary / Income', note: 'Monthly Sanctuary Deposit', date: today },
+            { id: 'tx2', type: 'expense', amount: 185, category: 'Food & Matcha', note: 'Ceremonial Matcha & Pastries', date: today },
+            { id: 'tx3', type: 'expense', amount: 950, category: 'Skincare & Wellness', note: 'Japanese Essence & SPF Refill', date: getOffsetDateKey(-2) }
+          ],
+          wishlist: [
+            { id: 'w1', name: 'iPad Magic Keyboard', target: 16500, saved: 9200 },
+            { id: 'w2', name: 'Kyoto Sanctuary Travel Fund', target: 85000, saved: 34000 }
+          ]
+        },
+        journal: {
+          energy: { morning: 4, noon: 4, sleep: 5 },
+          dailyNote: '',
+          weeklyNote: '',
+          foodLog: [
+            { id: 'f1', tag: 'Morning', text: 'Iced oat matcha latte & 500ml mineral water' }
+          ]
+        },
+        people: {
+          dates: [
+            { id: 'p1', name: 'Personal Sanctuary Milestone', date: '2026-12-01' }
+          ],
+          alarms: [
+            { id: 'a1', time: '08:00', label: 'Morning Matcha & Skincare Routine', enabled: true }
+          ]
+        }
+      };
+    }
+
+    function buildBlankSlateState(keepName, keepTheme, keepGuardian) {
+      return {
+        updatedAt: Date.now(),
+        onboarded: true,
+        userName: keepName || 'Farida',
+        theme: keepTheme || 'dark',
+        equippedGuardian: keepGuardian || 'celestia',
+        streakDays: 0,
+        freezePasses: 2,
+        habits: [],
+        logs: {},
+        finance: {
+          fxRatesToEGP: { EGP: 1, USD: 49.5, EUR: 53.8, GBP: 63.2, SAR: 13.2, AED: 13.48 },
+          retirement: {
+            currentSavings: 0,
+            monthlyExpense: 15000,
+            monthlySave: 5000,
+            swrRate: 4
+          },
+          transactions: [],
+          wishlist: []
+        },
+        journal: {
+          energy: { morning: 0, noon: 0, sleep: 0 },
+          dailyNote: '',
+          weeklyNote: '',
+          foodLog: []
+        },
+        people: {
+          dates: [],
+          alarms: []
+        }
+      };
+    }
+
+    let appState = null;
+
+    function openVaultDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('IndexedDB unavailable');
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeVaultIndexedDB(snapshot) {
+      try {
+        const db = await openVaultDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(JSON.stringify(snapshot), STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    async function readVaultIndexedDB() {
+      try {
+        const db = await openVaultDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => {
+            if (!req.result) return resolve(null);
+            try {
+              resolve(JSON.parse(req.result));
+            } catch {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    function persistState() {
+      if (!appState) return;
+      appState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(BOOTED_KEY, 'true');
+      } catch (e) {}
+      writeVaultIndexedDB(appState);
+    }
+
+    // Synchronous first-paint load from localStorage + async IndexedDB newer-timestamp reconciliation
+    function bootstrapSynchronousState() {
+      let localSnapshot = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localSnapshot = JSON.parse(raw);
+      } catch (e) {}
+
+      const isBooted = localStorage.getItem(BOOTED_KEY) === 'true';
+
+      if (localSnapshot && typeof localSnapshot === 'object' && Array.isArray(localSnapshot.habits)) {
+        appState = localSnapshot;
+        localStorage.setItem(BOOTED_KEY, 'true');
+      } else if (isBooted) {
+        // Already booted previously: never re-seed demo habits even if empty
+        appState = buildBlankSlateState('Farida', 'dark', 'celestia');
+        persistState();
+      } else {
+        // Very first launch ever
+        appState = buildStarterState(false, 'Farida');
+        persistState();
+      }
+    }
+
+    async function hydrateAsyncVault() {
+      if (navigator.storage && navigator.storage.persist) {
+        try { await navigator.storage.persist(); } catch (e) {}
+      }
+
+      const idbSnapshot = await readVaultIndexedDB();
+      if (idbSnapshot && typeof idbSnapshot === 'object' && Array.isArray(idbSnapshot.habits)) {
+        const localTs = (appState && appState.updatedAt) || 0;
+        const idbTs = idbSnapshot.updatedAt || 0;
+        if (idbTs > localTs) {
+          appState = idbSnapshot;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            localStorage.setItem(BOOTED_KEY, 'true');
+          } catch (e) {}
+          applyTheme();
+          syncGlobalHeader();
+          switchTab(currentTab);
+        } else {
+          // Ensure IndexedDB mirrors localStorage
+          writeVaultIndexedDB(appState);
+        }
+      } else if (appState) {
+        writeVaultIndexedDB(appState);
+      }
+
+      // One-time name onboarding check
+      if (!appState.onboarded) {
+        document.getElementById('onboarding-name-input').value = appState.userName || 'Farida';
+        openModal('modal-name');
+      }
+    }
+
+    // iPadOS WebKit background & exit flush listeners
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistState();
+    });
+    window.addEventListener('pagehide', persistState);
+    window.addEventListener('beforeunload', persistState);
+
+    /* =====================================================================
+       3. NAVIGATION, THEME & GLOBAL HEADER
+       ===================================================================== */
+    let currentTab = 'today';
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.add('open');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.remove('open');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      toggleMobileSidebar(false);
+      ['today', 'journal', 'guardians', 'finance', 'people', 'data'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'today') renderTodayView();
+      if (tab === 'guardians') renderGuardiansView();
+      if (tab === 'finance') renderFinanceView();
+      if (tab === 'journal') renderJournalView();
+      if (tab === 'people') renderPeopleView();
+      if (tab === 'data') {
+        document.getElementById('storage-habits-count').textContent = appState.habits.length;
+        document.getElementById('storage-last-updated').textContent = new Date(appState.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    function applyTheme() {
+      const isLight = appState.theme === 'light';
+      document.body.classList.toggle('theme-light', isLight);
+      document.getElementById('theme-label').textContent = isLight ? 'Light' : 'Dark';
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persistState();
+    }
+
+    function syncGlobalHeader() {
+      const g = GUARDIANS.find(x => x.id === appState.equippedGuardian) || GUARDIANS[7];
+      const name = appState.userName || 'Farida';
+
+      document.getElementById('greeting-title').textContent = `Hello, ${name}`;
+      const now = new Date();
+      document.getElementById('live-date-display').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const miniCrest = renderMiniCrestSVG(g.id, 15);
+      document.getElementById('sidebar-brand-crest').innerHTML = renderMiniCrestSVG(g.id, 18);
+      document.getElementById('header-guardian-icon').innerHTML = miniCrest;
+      document.getElementById('header-guardian-name').textContent = g.name;
+      document.getElementById('header-streak-icon').innerHTML = miniCrest;
+      document.getElementById('header-streak-count').textContent = `${appState.streakDays} days`;
+      document.getElementById('header-freeze-count').textContent = appState.freezePasses;
+
+      document.getElementById('kpi-guardian-short').textContent = g.shortName;
+      document.getElementById('kpi-streak-icon').innerHTML = renderMiniCrestSVG(g.id, 18);
+      document.getElementById('kpi-streak-days').textContent = `${appState.streakDays}d`;
+      document.getElementById('kpi-passes-label').textContent = `${appState.freezePasses} Passes`;
+      document.getElementById('kpi-guardian-full').textContent = g.name;
+      document.getElementById('kpi-guardian-badge').innerHTML = miniCrest;
+    }
+
+    /* =====================================================================
+       4. TODAY VIEW: HABITS, COMPOUND FILTERING, PROGRESS WAVE & FOCUS TIMER
+       ===================================================================== */
+    let horizonFilter = 'all';
+    let bundleFilter = 'all';
+    let waveRange = 7;
+
+    function setHorizonFilter(h) {
+      horizonFilter = h;
+      renderTodayView();
+    }
+
+    function setBundleFilter(b) {
+      bundleFilter = b;
+      document.getElementById('habit-bundle-select').value = b;
+      renderTodayView();
+    }
+
+    function setWaveRange(days) {
+      waveRange = days;
+      renderProgressWave();
+    }
+
+    function getHabitTodayCount(habitId) {
+      const today = getTodayKey();
+      return (appState.logs[today] && appState.logs[today][habitId]) || 0;
+    }
+
+    function toggleHabitProgress(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      const today = getTodayKey();
+      if (!appState.logs[today]) appState.logs[today] = {};
+      const current = appState.logs[today][habitId] || 0;
+      const next = current >= habit.target ? 0 : current + 1;
+      appState.logs[today][habitId] = next;
+
+      if (next === habit.target && habit.type === 'quit') {
+        habit.quitStreak = (habit.quitStreak || 0) + 1;
+      }
+
+      persistState();
+      renderTodayView();
+    }
+
+    function recordQuitSlipUp(habitId) {
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      const today = getTodayKey();
+      if (!appState.logs[today]) appState.logs[today] = {};
+      appState.logs[today][habitId] = 0;
+      habit.quitStreak = 0;
+      persistState();
+      renderTodayView();
+      showToast('Slip-up logged gently. Tomorrow begins anew.');
+    }
+
+    function completeBundleRoutine(bundleName) {
+      const today = getTodayKey();
+      if (!appState.logs[today]) appState.logs[today] = {};
+      const matching = appState.habits.filter(h => (h.bundle || '') === bundleName);
+      const allDone = matching.every(h => (appState.logs[today][h.id] || 0) >= h.target);
+      matching.forEach(h => {
+        appState.logs[today][h.id] = allDone ? 0 : h.target;
+      });
+      persistState();
+      renderTodayView();
+      showToast(allDone ? `Reset ${bundleName}` : `Completed ${bundleName}`);
+    }
+
+    function renderTodayView() {
+      syncGlobalHeader();
+      const habits = appState.habits;
+
+      // KPIs
+      const completedCount = habits.filter(h => getHabitTodayCount(h.id) >= h.target).length;
+      const pct = habits.length ? Math.round((completedCount / habits.length) * 100) : 0;
+      document.getElementById('kpi-rhythm-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-rhythm-frac').textContent = `${completedCount}/${habits.length}`;
+
+      const dCount = habits.filter(h => h.cadence === 'daily').length;
+      const wCount = habits.filter(h => h.cadence === 'weekly').length;
+      const mCount = habits.filter(h => h.cadence === 'monthly').length;
+      document.getElementById('kpi-habits-total').textContent = habits.length;
+      document.getElementById('kpi-habits-split').textContent = `${dCount}D \u2022 ${wCount}W \u2022 ${mCount}M`;
+
+      // Horizon Tab Counts & Active Styles
+      document.getElementById('count-horizon-all').textContent = habits.length;
+      document.getElementById('count-horizon-daily').textContent = dCount;
+      document.getElementById('count-horizon-weekly').textContent = wCount;
+      document.getElementById('count-horizon-monthly').textContent = mCount;
+
+      ['all', 'daily', 'weekly', 'monthly'].forEach(key => {
+        const btn = document.getElementById(`tab-horizon-${key}`);
+        const active = horizonFilter === key;
+        btn.style.background = active ? 'var(--pink)' : 'transparent';
+        btn.style.color = active ? '#09090b' : 'var(--text-secondary)';
+      });
+
+      // Dynamic Bundles
+      const bundles = Array.from(new Set(habits.map(h => h.bundle).filter(Boolean)));
+      const selectEl = document.getElementById('habit-bundle-select');
+      const prevSelect = bundleFilter;
+      selectEl.innerHTML = `<option value="all">Bundle: All (${bundles.length})</option>` +
+        bundles.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      selectEl.value = bundles.includes(prevSelect) ? prevSelect : 'all';
+      if (!bundles.includes(bundleFilter)) bundleFilter = 'all';
+
+      const pillsRow = document.getElementById('bundle-pills-row');
+      pillsRow.innerHTML = `<span class="text-[10.5px] font-semibold tracking-wider uppercase text-[var(--text-muted)] mr-1">Bundles:</span>` +
+        `<button onclick="setBundleFilter('all')" class="px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${bundleFilter === 'all' ? 'pill-lavender' : 'bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-secondary)]'}">All</button>` +
+        bundles.map(b => `
+          <button onclick="setBundleFilter('${escapeJs(b)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${bundleFilter === b ? 'pill-pink' : 'bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-secondary)]'}">${escapeHtml(b)}</button>
+        `).join('');
+
+      // Filter Habits
+      const searchQ = (document.getElementById('habit-search-input').value || '').trim().toLowerCase();
+      const typeQ = document.getElementById('habit-type-select').value;
+
+      const filtered = habits.filter(h => {
+        if (horizonFilter !== 'all' && h.cadence !== horizonFilter) return false;
+        if (bundleFilter !== 'all' && (h.bundle || '') !== bundleFilter) return false;
+        if (typeQ !== 'all' && h.type !== typeQ) return false;
+        if (searchQ && !h.title.toLowerCase().includes(searchQ) && !(h.bundle || '').toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('habit-list-container');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 rounded-2xl border border-dashed border-[var(--border-hairline)] text-center space-y-2">
+            <p class="text-sm font-medium">No habits in this view yet</p>
+            <p class="text-xs text-[var(--text-muted)]">Tap "+ Add Habit" above to create your own personal daily, weekly, or monthly ritual.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = filtered.map(h => {
+          const count = getHabitTodayCount(h.id);
+          const done = count >= h.target;
+          const ratio = Math.min(100, Math.round((count / h.target) * 100));
+          const cadenceLabel = h.cadence === 'daily' ? `Daily \u2022 ${h.target}x/day` :
+                               h.cadence === 'weekly' ? `Weekly \u2022 ${h.target}x/week` :
+                               `Monthly \u2022 ${h.target}x/month`;
+          const cadencePillClass = h.cadence === 'daily' ? 'pill-pink' : h.cadence === 'weekly' ? 'pill-lavender' : 'bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-secondary)]';
+
+          return `
+            <div class="p-3.5 rounded-2xl bg-[var(--bg-elevated)]/65 border border-[var(--border-hairline)] hover:border-[var(--pink-border)] transition-all flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                <button onclick="toggleHabitProgress('${h.id}')" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${done ? 'bg-[var(--pink)] text-[#09090b] font-semibold' : 'bg-[var(--bg-input)] border border-[var(--border-strong)] text-[var(--text-secondary)] hover:border-[var(--pink)]'}">
+                  ${done
+                    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                    : (h.target > 1 && count > 0 ? `<span class="text-[10.5px] font-semibold">${count}/${h.target}</span>` : '<span class="w-2.5 h-2.5 rounded-full border border-[var(--text-muted)]"></span>')}
+                </button>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[13.5px] font-medium ${done ? 'line-through text-[var(--text-muted)]' : ''}">${escapeHtml(h.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${cadencePillClass}">${cadenceLabel}</span>
+                    ${h.type === 'quit' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium pill-pink">Quit \u2022 ${h.quitStreak || 0}d Clean</span>` : ''}
+                    ${h.bundle ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-secondary)]">${escapeHtml(h.bundle)}</span>` : ''}
+                  </div>
+                  ${h.target > 1 ? `
+                    <div class="flex items-center gap-2.5 mt-2 max-w-xs">
+                      <div class="flex-1 h-1.5 rounded-full bg-[var(--bg-input)] overflow-hidden">
+                        <div class="h-full rounded-full transition-all" style="width:${ratio}%; background: var(--pink);"></div>
+                      </div>
+                      <span class="text-[10.5px] text-[var(--text-muted)] tabular-nums">${count}/${h.target}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Right Actions -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${h.timerMinutes > 0 ? `
+                  <button onclick="setFocusMinutes(${h.timerMinutes}, '${escapeJs(h.title)}')" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--lavender-border)] text-[11px] text-[var(--text-secondary)] hover:text-[var(--lavender)] flex items-center gap-1">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>${h.timerMinutes}m</span>
+                  </button>
+                ` : ''}
+                ${h.type === 'quit' ? `
+                  <button onclick="recordQuitSlipUp('${h.id}')" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] text-[11px] text-[var(--text-secondary)]">Slip-up</button>
+                ` : ''}
+                <button onclick="openHabitModal('${h.id}')" title="Edit Habit" class="w-7 h-7 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <button onclick="deleteHabit('${h.id}')" title="Delete Habit" class="w-7 h-7 rounded-lg bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--pink-border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--pink)]">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Quick Bundle Routines
+      const bundlesGrid = document.getElementById('quick-bundles-grid');
+      if (bundles.length === 0) {
+        bundlesGrid.innerHTML = `<div class="surface-card p-4 text-xs text-[var(--text-muted)] col-span-2">Assign a bundle name when adding habits to unlock 1-Tap Bundle Routines here.</div>`;
+      } else {
+        bundlesGrid.innerHTML = bundles.map(b => {
+          const items = habits.filter(h => h.bundle === b);
+          const doneItems = items.filter(h => getHabitTodayCount(h.id) >= h.target).length;
+          const allDone = items.length > 0 && doneItems === items.length;
+          return `
+            <div class="surface-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink)]"></span>
+                  <span class="text-xs font-semibold">${escapeHtml(b)}</span>
+                </div>
+                <p class="text-[11px] text-[var(--text-muted)] mt-1">${doneItems}/${items.length} habits complete</p>
+              </div>
+              <button onclick="completeBundleRoutine('${escapeJs(b)}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${allDone ? 'pill-lavender' : 'pill-pink'}">
+                ${allDone ? 'Completed' : 'Complete Bundle'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderProgressWave();
+    }
+
+    function renderProgressWave() {
+      [7, 14, 30].forEach(d => {
+        const btn = document.getElementById(`wave-btn-${d}`);
+        const active = waveRange === d;
+        btn.style.background = active ? 'var(--pink)' : 'transparent';
+        btn.style.color = active ? '#09090b' : 'var(--text-secondary)';
+      });
+
+      const points = [];
+      const totalHabits = appState.habits.length;
+      for (let i = waveRange - 1; i >= 0; i--) {
+        const key = getOffsetDateKey(-i);
+        const dObj = new Date();
+        dObj.setDate(dObj.getDate() - i);
+        const label = i === 0 ? 'Today' : dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        let pct = 0;
+        if (totalHabits > 0) {
+          const dayLog = appState.logs[key] || {};
+          const done = appState.habits.filter(h => (dayLog[h.id] || 0) >= h.target).length;
+          pct = Math.round((done / totalHabits) * 100);
+        }
+        points.push({ label, pct });
+      }
+
+      const avg = points.length ? Math.round(points.reduce((acc, p) => acc + p.pct, 0) / points.length) : 0;
+      const todayDone = appState.habits.filter(h => getHabitTodayCount(h.id) >= h.target).length;
+      document.getElementById('wave-avg-label').textContent = `${avg}% Consistency`;
+      document.getElementById('wave-today-sub').textContent = `Today (${todayDone}/${totalHabits} habits)`;
+
+      const svg = document.getElementById('progress-wave-svg');
+      const W = 600, H = 170, padL = 34, padR = 16, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const coords = points.map((p, idx) => {
+        const x = padL + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
+        const y = padT + plotH - (p.pct / 100) * plotH;
+        return { x, y, ...p };
+      });
+
+      let pathD = '';
+      coords.forEach((pt, i) => {
+        if (i === 0) {
+          pathD += `M ${pt.x} ${pt.y}`;
+        } else {
+          const prev = coords[i - 1];
+          const cx = (prev.x + pt.x) / 2;
+          pathD += ` C ${cx} ${prev.y}, ${cx} ${pt.y}, ${pt.x} ${pt.y}`;
+        }
+      });
+
+      const areaD = coords.length
+        ? `${pathD} L ${coords[coords.length - 1].x} ${padT + plotH} L ${coords[0].x} ${padT + plotH} Z`
+        : '';
+
+      const stepLabel = waveRange === 7 ? 1 : waveRange === 14 ? 2 : 5;
+      const xLabels = coords.map((pt, i) => {
+        if (i % stepLabel !== 0 && i !== coords.length - 1) return '';
+        return `<text x="${pt.x}" y="${H - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="10">${pt.label}</text>`;
+      }).join('');
+
+      const dots = coords.map((pt, i) => {
+        if (waveRange === 30 && i % 2 !== 0 && i !== coords.length - 1) return '';
+        return `<circle cx="${pt.x}" cy="${pt.y}" r="3.5" fill="var(--bg-card)" stroke="var(--pink)" stroke-width="1.8" />`;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="sakuraWaveGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5b5d1" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#f5b5d1" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        <text x="4" y="${padT + 4}" fill="var(--text-muted)" font-size="9.5">100%</text>
+        <text x="4" y="${padT + plotH / 2 + 3}" fill="var(--text-muted)" font-size="9.5">50%</text>
+        <text x="8" y="${padT + plotH}" fill="var(--text-muted)" font-size="9.5">0%</text>
+        <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="var(--border-hairline)" stroke-dasharray="3 3" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-hairline)" />
+        <path d="${areaD}" fill="url(#sakuraWaveGrad)" />
+        <path d="${pathD}" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" />
+        ${dots}
+        ${xLabels}
+      `;
+    }
+
+    /* Focus Timer */
+    let focusSeconds = 25 * 60;
+    let focusDefaultSeconds = 25 * 60;
+    let focusInterval = null;
+
+    function updateFocusDisplay() {
+      const m = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
+      const s = String(focusSeconds % 60).padStart(2, '0');
+      document.getElementById('focus-timer-display').textContent = `${m}:${s}`;
+    }
+
+    function setFocusMinutes(mins, label) {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      document.getElementById('focus-start-btn').textContent = 'Start';
+      focusDefaultSeconds = mins * 60;
+      focusSeconds = focusDefaultSeconds;
+      document.getElementById('focus-session-label').textContent = label || 'Deep Focus Session';
+      updateFocusDisplay();
+    }
+
+    function toggleFocusTimer() {
+      const btn = document.getElementById('focus-start-btn');
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        btn.textContent = 'Start';
+      } else {
+        btn.textContent = 'Pause';
+        focusInterval = setInterval(() => {
+          if (focusSeconds > 0) {
+            focusSeconds--;
+            updateFocusDisplay();
+          } else {
+            clearInterval(focusInterval);
+            focusInterval = null;
+            btn.textContent = 'Start';
+            playGentleChime();
+            showToast('Focus session complete.');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetFocusTimer() {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      document.getElementById('focus-start-btn').textContent = 'Start';
+      focusSeconds = focusDefaultSeconds;
+      updateFocusDisplay();
+    }
+
+    function playGentleChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.14 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       5. GUARDIANS VIEW (124x124px HERO + 8 MLP + 5 LOLIROCK)
+       ===================================================================== */
+    function equipGuardian(id) {
+      appState.equippedGuardian = id;
+      persistState();
+      syncGlobalHeader();
+      renderGuardiansView();
+      const g = GUARDIANS.find(x => x.id === id);
+      if (g) showToast(`Equipped ${g.name}`);
+    }
+
+    function renderGuardiansView() {
+      const active = GUARDIANS.find(x => x.id === appState.equippedGuardian) || GUARDIANS[7];
+      document.getElementById('guardian-hero-circle').innerHTML = renderMagicCircleSVG(active.id, 124, true);
+      document.getElementById('guardian-hero-badge').textContent = `${active.universe} \u2022 ${active.tier}`;
+      document.getElementById('guardian-hero-name').textContent = active.name;
+      document.getElementById('guardian-hero-desc').textContent = active.desc;
+
+      const renderCard = (g) => {
+        const isSelected = g.id === appState.equippedGuardian;
+        return `
+          <div onclick="equipGuardian('${g.id}')" class="surface-card p-4 cursor-pointer transition-all flex flex-col justify-between relative ${isSelected ? 'ring-1 ring-[var(--pink)]' : 'surface-card-hover'}" style="${isSelected ? 'border-color: var(--pink-border); background: linear-gradient(180deg, rgba(245,181,209,0.11) 0%, var(--bg-card) 100%);' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-secondary)]">${g.tier}</span>
+              ${isSelected ? '<span class="w-2 h-2 rounded-full bg-[var(--pink)]"></span>' : ''}
+            </div>
+            <div class="my-4 flex justify-center">
+              <div class="${isSelected ? 'guardian-aura rounded-full p-1' : ''}">
+                ${renderMagicCircleSVG(g.id, 72, isSelected)}
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold">${g.name}</div>
+              <div class="text-[10.5px] text-[var(--text-muted)] mt-0.5">${g.motif}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('mlp-guardians-grid').innerHTML = GUARDIANS.filter(g => g.universe === 'My Little Pony').map(renderCard).join('');
+      document.getElementById('lolirock-guardians-grid').innerHTML = GUARDIANS.filter(g => g.universe === 'LoliRock').map(renderCard).join('');
+    }
+
+    /* =====================================================================
+       6. COMPREHENSIVE FINANCE HUB
+       ===================================================================== */
+    let calcBuffer = '0';
+    let calcLastResult = 0;
+    let financeHorizon = 'all';
+
+    function calcInput(token) {
+      if (calcBuffer === '0' && token !== '.') {
+        calcBuffer = token;
+      } else {
+        calcBuffer += token;
+      }
+      document.getElementById('calc-display').textContent = calcBuffer;
+      updateCurrencyConversion();
+    }
+
+    function calcClear() {
+      calcBuffer = '0';
+      calcLastResult = 0;
+      document.getElementById('calc-expression').textContent = '0';
+      document.getElementById('calc-display').textContent = '0';
+      updateCurrencyConversion();
+    }
+
+    function calcBackspace() {
+      calcBuffer = calcBuffer.length > 1 ? calcBuffer.slice(0, -1) : '0';
+      document.getElementById('calc-display').textContent = calcBuffer;
+      updateCurrencyConversion();
+    }
+
+    function calcEvaluate() {
+      try {
+        const sanitized = calcBuffer.replace(/%/g, '/100').replace(/[^0-9+\-*/.()]/g, '');
+        if (!sanitized) return;
+        const result = Function(`"use strict"; return (${sanitized})`)();
+        if (typeof result === 'number' && isFinite(result)) {
+          const rounded = Math.round(result * 10000) / 10000;
+          document.getElementById('calc-expression').textContent = `${calcBuffer} =`;
+          calcBuffer = String(rounded);
+          calcLastResult = rounded;
+          document.getElementById('calc-display').textContent = calcBuffer;
+          updateCurrencyConversion();
+        }
+      } catch (e) {
+        showToast('Invalid expression');
+      }
+    }
+
+    // Keyboard support for calculator when Finance view is active
+    window.addEventListener('keydown', (e) => {
+      if (currentTab !== 'finance') return;
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (/^[0-9.+\-*/%]$/.test(e.key)) {
+        e.preventDefault();
+        calcInput(e.key);
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        calcEvaluate();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        calcBackspace();
+      } else if (e.key === 'Escape') {
+        calcClear();
+      }
+    });
+
+    function getActiveCalcNumericValue() {
+      const parsed = parseFloat(calcBuffer);
+      return isNaN(parsed) ? calcLastResult : parsed;
+    }
+
+    function updateCurrencyConversion() {
+      const rates = appState.finance.fxRatesToEGP;
+      const from = document.getElementById('fx-from-currency').value;
+      const to = document.getElementById('fx-to-currency').value;
+      const amount = getActiveCalcNumericValue();
+
+      const inEGP = amount * (rates[from] || 1);
+      const converted = inEGP / (rates[to] || 1);
+      const unitRate = (rates[from] || 1) / (rates[to] || 1);
+
+      document.getElementById('fx-rate-caption').textContent = `1 ${from} = ${unitRate.toFixed(2)} ${to}`;
+      document.getElementById('fx-converted-output').textContent = `${converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${to}`;
+    }
+
+    function swapCurrencies() {
+      const fromEl = document.getElementById('fx-from-currency');
+      const toEl = document.getElementById('fx-to-currency');
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+      updateCurrencyConversion();
+    }
+
+    function openFxRateModal() {
+      const from = document.getElementById('fx-from-currency').value;
+      if (from === 'EGP') {
+        showToast('Select USD, EUR, GBP, SAR, or AED as source currency to edit its EGP rate.');
+        return;
+      }
+      document.getElementById('fx-modal-title').textContent = `Edit ${from} to EGP Rate`;
+      document.getElementById('fx-modal-desc').textContent = `Enter how many EGP equal 1 ${from}:`;
+      document.getElementById('fx-modal-input').value = appState.finance.fxRatesToEGP[from] || 1;
+      openModal('modal-fx-rate');
+    }
+
+    function saveCustomFxRate() {
+      const from = document.getElementById('fx-from-currency').value;
+      const nextVal = parseFloat(document.getElementById('fx-modal-input').value);
+      if (!isNaN(nextVal) && nextVal > 0 && from !== 'EGP') {
+        appState.finance.fxRatesToEGP[from] = nextVal;
+        persistState();
+        updateCurrencyConversion();
+        closeModal('modal-fx-rate');
+        showToast(`Updated 1 ${from} = ${nextVal} EGP`);
+      }
+    }
+
+    function sendCalcToTracker() {
+      const val = Math.abs(getActiveCalcNumericValue());
+      document.getElementById('fin-tx-type').value = 'expense';
+      document.getElementById('fin-tx-amount').value = val;
+      showToast(`Transferred ${val} to Expense Tracker`);
+    }
+
+    function calculateRetirementRunway() {
+      const r = appState.finance.retirement;
+      r.currentSavings = parseFloat(document.getElementById('ret-current-savings').value) || 0;
+      r.monthlyExpense = parseFloat(document.getElementById('ret-monthly-expense').value) || 0;
+      r.monthlySave = parseFloat(document.getElementById('ret-monthly-save').value) || 0;
+      r.swrRate = Math.max(1, parseFloat(document.getElementById('ret-swr-rate').value) || 4);
+      persistState();
+
+      const multiplier = Math.round((100 / r.swrRate) * 10) / 10;
+      document.getElementById('ret-multiplier-badge').textContent = `${multiplier}x Freedom Rule (${r.swrRate}% SWR)`;
+
+      const annualExpense = r.monthlyExpense * 12;
+      const targetFreedom = annualExpense * (100 / r.swrRate);
+      const gap = Math.max(0, targetFreedom - r.currentSavings);
+      const currentRunwayMonths = r.monthlyExpense > 0 ? (r.currentSavings / r.monthlyExpense) : 0;
+      const pct = targetFreedom > 0 ? Math.min(100, (r.currentSavings / targetFreedom) * 100) : 0;
+
+      // Months/Years to reach Freedom Number at current monthly savings
+      let monthsToFreedom = 0;
+      if (gap > 0) {
+        monthsToFreedom = r.monthlySave > 0 ? Math.ceil(gap / r.monthlySave) : Infinity;
+      }
+
+      document.getElementById('ret-target-number').textContent = `${Math.round(targetFreedom).toLocaleString()} EGP`;
+      document.getElementById('ret-gap-number').textContent = `${Math.round(gap).toLocaleString()} EGP`;
+      document.getElementById('ret-current-runway').textContent = `${currentRunwayMonths.toFixed(1)}m (${(currentRunwayMonths / 12).toFixed(1)}y)`;
+      document.getElementById('ret-years-left').textContent = !isFinite(monthsToFreedom)
+        ? 'Add monthly savings'
+        : monthsToFreedom === 0
+          ? 'Freedom Achieved'
+          : `${(monthsToFreedom / 12).toFixed(1)} Years (${monthsToFreedom}m)`;
+
+      document.getElementById('ret-progress-label').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('ret-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('fin-kpi-freedom-pct').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('fin-kpi-freedom-months').textContent = `${currentRunwayMonths.toFixed(1)} months covered`;
+    }
+
+    function setFinanceHorizon(h) {
+      financeHorizon = h;
+      renderFinanceView();
+    }
+
+    function addFinanceTransaction(e) {
+      e.preventDefault();
+      const type = document.getElementById('fin-tx-type').value;
+      const amount = parseFloat(document.getElementById('fin-tx-amount').value);
+      const category = document.getElementById('fin-tx-category').value;
+      const date = document.getElementById('fin-tx-date').value || getTodayKey();
+      const note = document.getElementById('fin-tx-note').value.trim() || category;
+
+      if (isNaN(amount) || amount <= 0) return;
+      appState.finance.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        type,
+        amount,
+        category,
+        note,
+        date
+      });
+
+      document.getElementById('fin-tx-amount').value = '';
+      document.getElementById('fin-tx-note').value = '';
+      persistState();
+      renderFinanceView();
+      showToast('Cash flow entry saved');
+    }
+
+    function deleteFinanceTransaction(id) {
+      appState.finance.transactions = appState.finance.transactions.filter(t => t.id !== id);
+      persistState();
+      renderFinanceView();
+    }
+
+    function addWishlistItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('wish-name').value.trim();
+      const target = parseFloat(document.getElementById('wish-target').value);
+      const initial = parseFloat(document.getElementById('wish-initial').value) || 0;
+      if (!name || isNaN(target) || target <= 0) return;
+
+      appState.finance.wishlist.unshift({
+        id: 'w_' + Date.now(),
+        name,
+        target,
+        saved: initial
+      });
+
+      document.getElementById('wish-name').value = '';
+      document.getElementById('wish-target').value = '';
+      document.getElementById('wish-initial').value = '';
+      persistState();
+      renderFinanceView();
+      showToast(`Added ${name} to Wishlist`);
+    }
+
+    function contributeToWishlistToday(id) {
+      const inputEl = document.getElementById(`wish-add-input-${id}`);
+      const addVal = parseFloat(inputEl.value);
+      if (isNaN(addVal) || addVal <= 0) {
+        showToast('Enter an amount to add today');
+        return;
+      }
+      const item = appState.finance.wishlist.find(w => w.id === id);
+      if (!item) return;
+      item.saved += addVal;
+      inputEl.value = '';
+      persistState();
+      renderFinanceView();
+      showToast(`Added +${addVal.toLocaleString()} toward ${item.name}`);
+    }
+
+    function deleteWishlistItem(id) {
+      appState.finance.wishlist = appState.finance.wishlist.filter(w => w.id !== id);
+      persistState();
+      renderFinanceView();
+    }
+
+    function renderFinanceView() {
+      const r = appState.finance.retirement;
+      document.getElementById('ret-current-savings').value = r.currentSavings;
+      document.getElementById('ret-monthly-expense').value = r.monthlyExpense;
+      document.getElementById('ret-monthly-save').value = r.monthlySave;
+      document.getElementById('ret-swr-rate').value = r.swrRate || 4;
+      calculateRetirementRunway();
+
+      const dateInput = document.getElementById('fin-tx-date');
+      if (!dateInput.value) dateInput.value = getTodayKey();
+
+      ['all', 'daily', 'weekly', 'monthly'].forEach(h => {
+        const btn = document.getElementById(`fin-tab-${h}`);
+        const active = financeHorizon === h;
+        btn.style.background = active ? 'var(--pink)' : 'transparent';
+        btn.style.color = active ? '#09090b' : 'var(--text-secondary)';
+      });
+
+      const txs = appState.finance.transactions;
+      const todayKey = getTodayKey();
+      const weekCutoff = getOffsetDateKey(-7);
+      const monthCutoff = getOffsetDateKey(-30);
+
+      let totalNet = 0, dailyNet = 0, weeklyNet = 0, monthlyNet = 0, monthlyExpenseTotal = 0;
+      txs.forEach(t => {
+        const signed = t.type === 'income' ? t.amount : -t.amount;
+        totalNet += signed;
+        if (t.date === todayKey) dailyNet += signed;
+        if (t.date >= weekCutoff) weeklyNet += signed;
+        if (t.date >= monthCutoff) {
+          monthlyNet += signed;
+          if (t.type === 'expense') monthlyExpenseTotal += t.amount;
+        }
+      });
+
+      document.getElementById('fin-kpi-balance').textContent = `${totalNet.toLocaleString()} EGP`;
+      document.getElementById('fin-kpi-today').textContent = `${dailyNet >= 0 ? '+' : ''}${dailyNet.toLocaleString()} EGP`;
+      document.getElementById('fin-kpi-week-month').textContent = `${weeklyNet.toLocaleString()}W / ${monthlyNet.toLocaleString()}M`;
+
+      document.getElementById('fin-sum-daily').textContent = `${dailyNet >= 0 ? '+' : ''}${dailyNet.toLocaleString()}`;
+      document.getElementById('fin-sum-weekly').textContent = `${weeklyNet >= 0 ? '+' : ''}${weeklyNet.toLocaleString()}`;
+      document.getElementById('fin-sum-monthly').textContent = `${monthlyNet >= 0 ? '+' : ''}${monthlyNet.toLocaleString()}`;
+
+      const budgetLimit = Math.max(1, r.monthlyExpense || 20000);
+      const budgetPct = Math.min(100, Math.round((monthlyExpenseTotal / budgetLimit) * 100));
+      document.getElementById('fin-budget-caption').textContent = `${monthlyExpenseTotal.toLocaleString()} / ${budgetLimit.toLocaleString()} EGP (${budgetPct}%)`;
+      document.getElementById('fin-budget-bar').style.width = `${budgetPct}%`;
+
+      const filteredTxs = txs.filter(t => {
+        if (financeHorizon === 'daily') return t.date === todayKey;
+        if (financeHorizon === 'weekly') return t.date >= weekCutoff;
+        if (financeHorizon === 'monthly') return t.date >= monthCutoff;
+        return true;
+      });
+
+      const txListEl = document.getElementById('fin-tx-list');
+      if (filteredTxs.length === 0) {
+        txListEl.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-[var(--border-hairline)] text-center text-xs text-[var(--text-muted)]">No transactions recorded in this horizon yet.</div>`;
+      } else {
+        txListEl.innerHTML = filteredTxs.map(t => `
+          <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium truncate">${escapeHtml(t.note)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-muted)]">${escapeHtml(t.category)}</span>
+              </div>
+              <div class="text-[10.5px] text-[var(--text-muted)] mt-0.5">${t.date}</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-xs font-semibold ${t.type === 'income' ? 'text-[var(--lavender)]' : 'text-[var(--pink)]'}">
+                ${t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString()}
+              </span>
+              <button onclick="deleteFinanceTransaction('${t.id}')" class="text-[var(--text-muted)] hover:text-[var(--pink)]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Buying Wishlist
+      const wishlist = appState.finance.wishlist;
+      const totalSavedWish = wishlist.reduce((acc, w) => acc + w.saved, 0);
+      document.getElementById('wishlist-total-saved-badge').textContent = `${totalSavedWish.toLocaleString()} Saved`;
+
+      const wishContainer = document.getElementById('wishlist-items-container');
+      if (wishlist.length === 0) {
+        wishContainer.innerHTML = `<div class="p-6 rounded-xl border border-dashed border-[var(--border-hairline)] text-center text-xs text-[var(--text-muted)]">Add items you are saving for above to track saved progress and Today's Contributions.</div>`;
+      } else {
+        wishContainer.innerHTML = wishlist.map(w => {
+          const remaining = Math.max(0, w.target - w.saved);
+          const pct = w.target > 0 ? Math.min(100, Math.round((w.saved / w.target) * 100)) : 0;
+          return `
+            <div class="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold">${escapeHtml(w.name)}</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                    Saved So Far: <strong class="text-[var(--pink)]">${w.saved.toLocaleString()}</strong> &bull;
+                    Target: <strong>${w.target.toLocaleString()}</strong> &bull;
+                    Remaining: <strong class="text-[var(--lavender)]">${remaining.toLocaleString()}</strong>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full pill-pink text-[10.5px] font-semibold">${pct}%</span>
+                  <button onclick="deleteWishlistItem('${w.id}')" class="text-[var(--text-muted)] hover:text-[var(--pink)]">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="w-full h-2 rounded-full bg-[var(--bg-input)] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: var(--pink);"></div>
+              </div>
+
+              <!-- Today's Contribution Input -->
+              <div class="flex items-center gap-2 pt-0.5">
+                <input id="wish-add-input-${w.id}" type="number" step="0.01" placeholder="Today's Contribution..." class="input-field flex-1 py-1.5 text-xs" />
+                <button onclick="contributeToWishlistToday('${w.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium pill-pink hover:opacity-90">
+                  + Add Today
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateCurrencyConversion();
+    }
+
+    /* =====================================================================
+       7. JOURNAL & FOOD + PEOPLE VIEWS
+       ===================================================================== */
+    function setEnergy(slot, level) {
+      appState.journal.energy[slot] = level;
+      persistState();
+      renderJournalView();
+    }
+
+    function saveJournalNotes() {
+      appState.journal.dailyNote = document.getElementById('journal-daily-note').value;
+      appState.journal.weeklyNote = document.getElementById('journal-weekly-note').value;
+      persistState();
+    }
+
+    function addFoodEntry(e) {
+      e.preventDefault();
+      const tag = document.getElementById('food-meal-tag').value;
+      const text = document.getElementById('food-meal-input').value.trim();
+      if (!text) return;
+      appState.journal.foodLog.unshift({ id: 'f_' + Date.now(), tag, text });
+      document.getElementById('food-meal-input').value = '';
+      persistState();
+      renderJournalView();
+    }
+
+    function deleteFoodEntry(id) {
+      appState.journal.foodLog = appState.journal.foodLog.filter(f => f.id !== id);
+      persistState();
+      renderJournalView();
+    }
+
+    function renderJournalView() {
+      ['morning', 'noon', 'sleep'].forEach(slot => {
+        const cur = appState.journal.energy[slot] || 0;
+        const container = document.getElementById(`energy-${slot}-btns`);
+        container.innerHTML = [1, 2, 3, 4, 5].map(n => `
+          <button onclick="setEnergy('${slot}', ${n})" class="w-7 h-7 rounded-lg text-xs font-medium transition-colors ${cur === n ? 'pill-pink' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-secondary)]'}">${n}</button>
+        `).join('');
+      });
+
+      document.getElementById('journal-daily-note').value = appState.journal.dailyNote || '';
+      document.getElementById('journal-weekly-note').value = appState.journal.weeklyNote || '';
+
+      const foodList = document.getElementById('food-log-list');
+      if (appState.journal.foodLog.length === 0) {
+        foodList.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-[var(--border-hairline)] text-center text-xs text-[var(--text-muted)]">Log meals, tea, and hydration intake above.</div>`;
+      } else {
+        foodList.innerHTML = appState.journal.foodLog.map(f => `
+          <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full pill-lavender text-[10px] font-medium shrink-0">${escapeHtml(f.tag)}</span>
+              <span class="text-xs truncate">${escapeHtml(f.text)}</span>
+            </div>
+            <button onclick="deleteFoodEntry('${f.id}')" class="text-[var(--text-muted)] hover:text-[var(--pink)] shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function addPersonDate(e) {
+      e.preventDefault();
+      const name = document.getElementById('person-name').value.trim();
+      const date = document.getElementById('person-date').value;
+      if (!name || !date) return;
+      appState.people.dates.unshift({ id: 'p_' + Date.now(), name, date });
+      document.getElementById('person-name').value = '';
+      persistState();
+      renderPeopleView();
+    }
+
+    function deletePersonDate(id) {
+      appState.people.dates = appState.people.dates.filter(p => p.id !== id);
+      persistState();
+      renderPeopleView();
+    }
+
+    function addAlarmItem(e) {
+      e.preventDefault();
+      const time = document.getElementById('alarm-time').value;
+      const label = document.getElementById('alarm-label').value.trim();
+      if (!time || !label) return;
+      appState.people.alarms.unshift({ id: 'a_' + Date.now(), time, label, enabled: true });
+      document.getElementById('alarm-label').value = '';
+      persistState();
+      renderPeopleView();
+    }
+
+    function toggleAlarm(id) {
+      const a = appState.people.alarms.find(x => x.id === id);
+      if (a) a.enabled = !a.enabled;
+      persistState();
+      renderPeopleView();
+    }
+
+    function deleteAlarm(id) {
+      appState.people.alarms = appState.people.alarms.filter(x => x.id !== id);
+      persistState();
+      renderPeopleView();
+    }
+
+    function renderPeopleView() {
+      const datesList = document.getElementById('people-dates-list');
+      datesList.innerHTML = appState.people.dates.length === 0
+        ? `<div class="p-4 rounded-xl border border-dashed border-[var(--border-hairline)] text-center text-xs text-[var(--text-muted)]">No saved dates yet.</div>`
+        : appState.people.dates.map(p => {
+            const diffDays = Math.ceil((new Date(p.date) - new Date()) / (1000 * 60 * 60 * 24));
+            const countdown = diffDays >= 0 ? `${diffDays}d away` : `${Math.abs(diffDays)}d ago`;
+            return `
+              <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-medium">${escapeHtml(p.name)}</div>
+                  <div class="text-[11px] text-[var(--pink)] mt-0.5">${p.date} &bull; ${countdown}</div>
+                </div>
+                <button onclick="deletePersonDate('${p.id}')" class="text-[var(--text-muted)] hover:text-[var(--pink)]">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+      const alarmsList = document.getElementById('alarms-list');
+      alarmsList.innerHTML = appState.people.alarms.length === 0
+        ? `<div class="p-4 rounded-xl border border-dashed border-[var(--border-hairline)] text-center text-xs text-[var(--text-muted)]">No alarms scheduled.</div>`
+        : appState.people.alarms.map(a => `
+            <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-semibold text-[var(--lavender)] tabular-nums">${a.time}</span>
+                <span class="text-xs">${escapeHtml(a.label)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleAlarm('${a.id}')" class="px-2.5 py-1 rounded-full text-[10.5px] font-medium ${a.enabled ? 'pill-pink' : 'bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-muted)]'}">
+                  ${a.enabled ? 'Active' : 'Muted'}
+                </button>
+                <button onclick="deleteAlarm('${a.id}')" class="text-[var(--text-muted)] hover:text-[var(--pink)]">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          `).join('');
+    }
+
+    /* =====================================================================
+       8. HABIT CRUD, ONE-TIME ONBOARDING, RESET & BACKUP EXPORT/IMPORT
+       ===================================================================== */
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openNameModal() {
+      document.getElementById('onboarding-name-input').value = appState.userName || 'Farida';
+      openModal('modal-name');
+    }
+
+    function dismissOnboardingWithDefault() {
+      appState.userName = appState.userName || 'Farida';
+      appState.onboarded = true;
+      persistState();
+      syncGlobalHeader();
+      closeModal('modal-name');
+    }
+
+    function saveUserName() {
+      const val = document.getElementById('onboarding-name-input').value.trim();
+      appState.userName = val || 'Farida';
+      appState.onboarded = true;
+      persistState();
+      syncGlobalHeader();
+      closeModal('modal-name');
+      showToast(`Sanctuary personalized for ${appState.userName}`);
+    }
+
+    function openHabitModal(editId = null) {
+      if (editId) {
+        const h = appState.habits.find(x => x.id === editId);
+        if (!h) return;
+        document.getElementById('habit-modal-title').textContent = 'Edit Habit';
+        document.getElementById('habit-edit-id').value = h.id;
+        document.getElementById('habit-form-title').value = h.title;
+        document.getElementById('habit-form-cadence').value = h.cadence;
+        document.getElementById('habit-form-target').value = h.target;
+        document.getElementById('habit-form-type').value = h.type;
+        document.getElementById('habit-form-timer').value = h.timerMinutes || 0;
+        document.getElementById('habit-form-bundle').value = h.bundle || '';
+      } else {
+        document.getElementById('habit-modal-title').textContent = 'Add New Habit';
+        document.getElementById('habit-edit-id').value = '';
+        document.getElementById('habit-form-title').value = '';
+        document.getElementById('habit-form-cadence').value = 'daily';
+        document.getElementById('habit-form-target').value = 1;
+        document.getElementById('habit-form-type').value = 'build';
+        document.getElementById('habit-form-timer').value = 0;
+        document.getElementById('habit-form-bundle').value = '';
+      }
+      openModal('modal-habit');
+    }
+
+    function saveHabitForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('habit-edit-id').value;
+      const title = document.getElementById('habit-form-title').value.trim();
+      const cadence = document.getElementById('habit-form-cadence').value;
+      const target = Math.max(1, parseInt(document.getElementById('habit-form-target').value, 10) || 1);
+      const type = document.getElementById('habit-form-type').value;
+      const timerMinutes = Math.max(0, parseInt(document.getElementById('habit-form-timer').value, 10) || 0);
+      const bundle = document.getElementById('habit-form-bundle').value.trim();
+
+      if (!title) return;
+
+      if (editId) {
+        const existing = appState.habits.find(h => h.id === editId);
+        if (existing) {
+          Object.assign(existing, { title, cadence, target, type, timerMinutes, bundle });
+        }
+      } else {
+        appState.habits.push({
+          id: 'h_' + Date.now(),
+          title,
+          cadence,
+          target,
+          type,
+          bundle,
+          timerMinutes,
+          quitStreak: 0
+        });
+      }
+
+      persistState();
+      closeModal('modal-habit');
+      renderTodayView();
+      showToast(editId ? 'Habit updated' : 'Habit saved permanently to Vault');
+    }
+
+    function deleteHabit(id) {
+      appState.habits = appState.habits.filter(h => h.id !== id);
+      persistState();
+      renderTodayView();
+      showToast('Habit removed');
+    }
+
+    function openResetModal() { openModal('modal-reset'); }
+    function openRestoreStartersModal() { openModal('modal-starters'); }
+    function openInstallModal() { openModal('modal-install'); }
+
+    function executeStartFreshReset() {
+      appState = buildBlankSlateState(appState.userName, appState.theme, appState.equippedGuardian);
+      persistState();
+      closeModal('modal-reset');
+      renderTodayView();
+      if (currentTab === 'finance') renderFinanceView();
+      if (currentTab === 'journal') renderJournalView();
+      if (currentTab === 'people') renderPeopleView();
+      if (currentTab === 'data') {
+        document.getElementById('storage-habits-count').textContent = '0';
+      }
+      showToast('Sanctuary cleared to blank slate (0 habits).');
+    }
+
+    function executeRestoreStarters() {
+      const keepName = appState.userName || 'Farida';
+      const keepTheme = appState.theme || 'dark';
+      const keepGuardian = appState.equippedGuardian || 'celestia';
+      appState = buildStarterState(true, keepName);
+      appState.theme = keepTheme;
+      appState.equippedGuardian = keepGuardian;
+      persistState();
+      closeModal('modal-starters');
+      applyTheme();
+      syncGlobalHeader();
+      renderTodayView();
+      showToast('Starter templates restored.');
+    }
+
+    /* Export / Import JSON Backups */
+    function buildSecuredBackupPayload() {
+      const rawJson = JSON.stringify(appState);
+      const encoded = btoa(unescape(encodeURIComponent(rawJson)));
+      return JSON.stringify({
+        app: 'FaridaOS',
+        version: 4,
+        timestamp: new Date().toISOString(),
+        checksum: rawJson.length,
+        payload: encoded
+      }, null, 2);
+    }
+
+    function downloadBackupJSON() {
+      const content = buildSecuredBackupPayload();
+      const blob = new Blob([content], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `farida-os-vault-backup-${getTodayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON Vault Backup exported');
+    }
+
+    function copySecuredBackupString() {
+      const content = buildSecuredBackupPayload();
+      const ta = document.createElement('textarea');
+      ta.value = content;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Backup code copied to clipboard');
+    }
+
+    function applyRestoredBackupString(rawText) {
+      try {
+        const wrapper = JSON.parse(rawText);
+        let parsedState = null;
+        if (wrapper && wrapper.app === 'FaridaOS' && wrapper.payload) {
+          const decoded = decodeURIComponent(escape(atob(wrapper.payload)));
+          parsedState = JSON.parse(decoded);
+        } else if (wrapper && Array.isArray(wrapper.habits)) {
+          parsedState = wrapper;
+        }
+        if (!parsedState || !Array.isArray(parsedState.habits)) {
+          throw new Error('Invalid backup structure');
+        }
+        parsedState.onboarded = true;
+        appState = parsedState;
+        persistState();
+        applyTheme();
+        syncGlobalHeader();
+        switchTab('today');
+        showToast('Backup imported and saved to Vault');
+      } catch (e) {
+        showToast('Invalid or corrupted backup file');
+      }
+    }
+
+    function restoreFromFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => applyRestoredBackupString(reader.result);
+      reader.readAsText(file);
+    }
+
+    function restoreFromTextString() {
+      const txt = document.getElementById('backup-restore-text').value.trim();
+      if (!txt) return;
+      applyRestoredBackupString(txt);
+    }
+
+    /* Helpers */
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    /* Boot Application: Synchronous First-Paint + Async IndexedDB Vault Sync */
+    bootstrapSynchronousState();
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      syncGlobalHeader();
+      renderTodayView();
+      hydrateAsyncVault();
+    });
+  </script>
+</body>
+</html>
